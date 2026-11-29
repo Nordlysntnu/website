@@ -1,4 +1,5 @@
 // Server-side reader for the explicit laptop preview. Never receives login cookies.
+import { youtubeId } from './video.mjs';
 export const localCMSOrigin = 'http://127.0.0.1:3010';
 export function localPreviewEnabled(env = process.env) {
     return env.NODE_ENV === 'development' && env.NEXT_PUBLIC_LOCAL_PREVIEW === 'true';
@@ -15,7 +16,9 @@ export function publicPhoto(value) {
     try {
         const url = new URL(value.url, localCMSOrigin);
         if (url.origin !== localCMSOrigin || url.username || url.password || !url.pathname.startsWith('/api/media/file/')) return null;
-        return { url: url.href, alt: String(value.alt || ''), width: value.width || null, height: value.height || null };
+        const percent = number => typeof number === 'number' && number >= 0 && number <= 100;
+        const focal = percent(value.focalX) && percent(value.focalY) ? { focalX: value.focalX, focalY: value.focalY } : {};
+        return { url: url.href, alt: String(value.alt || ''), width: value.width || null, height: value.height || null, small: null, ...focal };
     } catch { return null; }
 }
 // How an inline photo sits in the article. Anything unknown falls back to the text column.
@@ -34,6 +37,15 @@ export function publicNodes(value, depth = 0, options = {}) {
             return photo ? [{ type: 'photo', photo, caption: String(node.fields?.caption || ''), layout: photoLayout(node.fields?.layout) }] : [];
         }
         if (node.type === 'block') {
+            // A Photo block (the editor's in-place photo) is published like an uploaded photo.
+            if (node.fields?.blockType === 'photo') {
+                const photo = (options.photo || publicPhoto)(node.fields.image);
+                return photo ? [{ type: 'photo', photo, caption: String(node.fields.caption || ''), layout: photoLayout(node.fields.layout) }] : [];
+            }
+            if (node.fields?.blockType === 'video') {
+                const id = youtubeId(node.fields.url);
+                return id ? [{ type: 'video', youtubeId: id, caption: String(node.fields.caption || '') }] : [];
+            }
             if (node.fields?.blockType !== 'photoRow') return [];
             const photos = (Array.isArray(node.fields.photos) ? node.fields.photos : [])
                 .map((row) => (options.photo || publicPhoto)(row?.image)).filter(Boolean).slice(0, 4);

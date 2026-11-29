@@ -1,13 +1,19 @@
 import { readFile } from 'node:fs/promises'
 import { combinePosts } from './legacy-posts.mjs'
 import { readLocalPosts, safeLink, localPreviewEnabled, localBlogProps, photoLayout } from './local-posts.mjs'
+import { isYoutubeId } from './video.mjs'
 
 const safeId = value => Number.isSafeInteger(value) && value > 0
 const safeKey = value => typeof value === 'string' && /^legacy-[a-f0-9]{20}$/.test(value)
+const mediaURL = value => typeof value === 'string' && /^\/cms-media\/[a-f0-9]{64}\.(jpg|png|webp)$/.test(value)
+const percent = value => typeof value === 'number' && value >= 0 && value <= 100 ? value : null
 function photo(value) {
     if (!value) return null
-    if (typeof value.url !== 'string' || !/^\/cms-media\/[a-f0-9]{64}\.(jpg|png|webp)$/.test(value.url)) throw new Error('Invalid snapshot image.')
-    return { url: value.url, alt: String(value.alt || ''), width: Number(value.width) || null, height: Number(value.height) || null }
+    if (!mediaURL(value.url) || (value.small != null && !mediaURL(value.small))) throw new Error('Invalid snapshot image.')
+    // Older snapshots have no small version or focal point; the website then uses the photo itself and the centre.
+    const focal = percent(value.focalX) !== null && percent(value.focalY) !== null ? { focalX: value.focalX, focalY: value.focalY } : {}
+    return { url: value.url, alt: String(value.alt || ''), width: Number(value.width) || null, height: Number(value.height) || null,
+        small: value.small || null, ...focal }
 }
 function nodes(value, depth=0) {
     if (!Array.isArray(value) || depth > 30) throw new Error('Invalid snapshot article body.')
@@ -21,6 +27,10 @@ function nodes(value, depth=0) {
             const photos = node.photos.map(photo)
             if (photos.some(item => !item)) throw new Error('Invalid snapshot photo row.')
             return [{ type:'photoRow', photos, caption:String(node.caption || '') }]
+        }
+        if (node.type === 'video') {
+            if (!isYoutubeId(node.youtubeId)) throw new Error('Invalid snapshot video.')
+            return [{ type:'video', youtubeId:node.youtubeId, caption:String(node.caption || '') }]
         }
         if (!['paragraph','heading','quote','list','listitem','link'].includes(node.type)) throw new Error('Unsupported snapshot node.')
         return [{ type:node.type, tag:node.tag === 'h3' ? 'h3' : node.tag === 'ol' ? 'ol' : null,

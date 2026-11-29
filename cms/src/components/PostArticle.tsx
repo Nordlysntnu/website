@@ -3,8 +3,9 @@ import Link from 'next/link'
 import { LinkJSXConverter, RichText, type JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
 import type { SerializedUploadNode } from '@payloadcms/richtext-lexical'
 import type { Post } from '../payload-types'
-import { asPhoto, coverPhoto, monthAndYear } from '../lib/blog'
+import { asPhoto, coverPhoto, focalStyle, monthAndYear } from '../lib/blog'
 import { PhotoGallery } from './PhotoGallery'
+import { youtubeEmbedURL, youtubeId } from '../../../src/features/cms/video.mjs'
 import type React from 'react'
 
 const photoLayouts = ['normal', 'wide', 'full', 'left', 'right']
@@ -29,6 +30,26 @@ const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
     </figure>
   },
   blocks: {
+    // The editor's in-place photo, shown like an uploaded photo.
+    photo: ({ node }: { node: { fields?: { image?: unknown; caption?: string | null; layout?: string | null } } }) => {
+      const photo = asPhoto(node.fields?.image)
+      if (!photo) return null
+      const layout = typeof node.fields?.layout === 'string' && photoLayouts.includes(node.fields.layout) ? node.fields.layout : 'normal'
+      return <figure className={`article-figure article-figure--${layout}`}>
+        <img src={photo.url!} alt={photo.alt} width={photo.width || undefined} height={photo.height || undefined} />
+        {node.fields?.caption && <figcaption>{node.fields.caption}</figcaption>}
+      </figure>
+    },
+    // The private preview shows the player straight away; the website waits for the reader to press play.
+    video: ({ node }: { node: { fields?: { url?: string | null; caption?: string | null } } }) => {
+      const id = youtubeId(node.fields?.url)
+      if (!id) return null
+      return <figure className="article-video">
+        <iframe src={youtubeEmbedURL(id, false)} title={node.fields?.caption || 'Video'} loading="lazy"
+          allow="encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" />
+        {node.fields?.caption && <figcaption>{node.fields.caption}</figcaption>}
+      </figure>
+    },
     photoRow: ({ node }: { node: { fields?: { photos?: { image?: unknown }[]; caption?: string | null } } }) => {
       const photos = (node.fields?.photos ?? []).flatMap(({ image }) => { const photo = asPhoto(image); return photo ? [photo] : [] })
       if (!photos.length) return null
@@ -57,7 +78,7 @@ export function PostArticle({ post }: { post: Post }) {
       {post.authorName?.trim() && <p className="article-byline">By {post.authorName.trim()}</p>}
       {post.summary?.trim() && <p className="article-intro">{post.summary.trim()}</p>}
     </header>
-    {cover && <div className="article-hero"><img src={cover.url!} alt={cover.alt} width={cover.width || undefined} height={cover.height || undefined} /></div>}
+    {cover && <div className="article-hero"><img src={cover.url!} alt={cover.alt} width={cover.width || undefined} height={cover.height || undefined} style={focalStyle(cover)} /></div>}
     <div className="article-reading">
       {post.content && <RichText className="article-body" data={post.content} converters={converters} />}
       <PhotoGallery photos={photos} imageFit={post.imageFit} />

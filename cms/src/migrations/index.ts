@@ -5,6 +5,8 @@ import * as migration_20261110_024053_two_factor from './20261110_024053_two_fac
 import * as migration_20261113_001604_panel_adoptions from './20261113_001604_panel_adoptions';
 import * as migration_20261119_201034_panel_adoption_email from './20261119_201034_panel_adoption_email';
 import * as migration_20261127_230000_panel_adoption_name_review from './20261127_230000_panel_adoption_name_review';
+import * as migration_20261128_000128_scheduled_posts from './20261128_000128_scheduled_posts';
+import * as migration_20261129_222147_snapshot_after_adopt_merge from './20261129_222147_snapshot_after_adopt_merge';
 
 export const migrations = [
   {
@@ -40,6 +42,16 @@ export const migrations = [
   {
     up: migration_20261127_230000_panel_adoption_name_review.up,
     down: migration_20261127_230000_panel_adoption_name_review.down,
-    name: '20261127_230000_panel_adoption_name_review'
+    name: '20261127_230000_panel_adoption_name_review',
+  },
+  {
+    up: migration_20261128_000128_scheduled_posts.up,
+    down: migration_20261128_000128_scheduled_posts.down,
+    name: '20261128_000128_scheduled_posts',
+  },
+  {
+    up: migration_20261129_222147_snapshot_after_adopt_merge.up,
+    down: migration_20261129_222147_snapshot_after_adopt_merge.down,
+    name: '20261129_222147_snapshot_after_adopt_merge'
   },
 ];

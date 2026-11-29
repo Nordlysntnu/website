@@ -33,7 +33,8 @@
     "2fa:reset": "tsx scripts/reset-2fa.ts",
     "test:mfa": "tsx --test tests/mfa.test.ts",
     "test:adopt": "tsx --test tests/adoptions.test.ts",
-    "vipps:webhook": "tsx scripts/vipps-webhook.ts"
+    "vipps:webhook": "tsx scripts/vipps-webhook.ts",
+    "test:schedule": "tsx --test tests/schedule.test.ts"
   },
   "dependencies": {
     "@payloadcms/db-sqlite": "3.92.1",
