@@ -8,6 +8,7 @@ import { editorialDate, reviewLabel } from '../lib/editorial'
 import { NotificationInbox } from './NotificationInbox'
 import { headers } from 'next/headers'
 import { mfaSatisfied } from '../lib/mfa'
+import { NAMES_TO_REVIEW_URL } from '../lib/name-review'
 import { scheduledPosts } from '../lib/schedule'
 
 const osloTime = (value?: string | null) => value ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Oslo' }).format(new Date(value)) : ''
@@ -43,6 +44,9 @@ export async function DemoGuide({ payload }: ServerProps) {
     queue('ready'), queue('changes'), queue('writing'),
     payload.find({ collection: 'posts', overrideAccess: false, user, draft: false, depth: 0, where: publishedWhere, limit: 1 }),
   ])
+  // Names from "Adopt a solar panel" that wait for an administrator before they are shown.
+  const namesToReview = user.role === 'admin' ? await payload.count({ collection: 'panel-adoptions', overrideAccess: false, user,
+    where: { and: [{ status: { equals: 'paid' } }, { nameReview: { equals: 'pending' } }] } }).then(({ totalDocs }) => totalDocs, () => null) : null
   const scheduled = await scheduledPosts(payload, user)
   const assigned = publisher ? await payload.find({ collection: 'posts', overrideAccess: false, user, draft: true, depth: 0,
     where: { and: [{ _status: { equals: 'draft' } }, { review: { equals: 'ready' } }, { reviewerId: { equals: user.id } }] },
@@ -63,6 +67,7 @@ export async function DemoGuide({ payload }: ServerProps) {
           href={`/admin/collections/posts?where[and][0][_status][equals]=draft&where[and][1][review][equals]=${stat.value}`}>
           <strong>{stat.count}</strong><span>{stat.label}</span></Link>)}
       <Link href="/blog" target="_blank" rel="noreferrer"><strong>{published.totalDocs}</strong><span>Published in CMS ↗</span></Link>
+      {namesToReview !== null && <Link href={NAMES_TO_REVIEW_URL}><strong>{namesToReview}</strong><span>Adopt names to review</span></Link>}
     </nav>
     <NotificationInbox />
     <PublicationStatus />
