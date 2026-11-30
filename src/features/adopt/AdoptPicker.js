@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import CarPanels from './CarPanels';
+import Givers from './Givers';
 import { BUNDLES, EMAIL_MAX, MAX_PANELS_PER_ORDER, NAME_MAX, PANELS, cleanEmail, cleanName, pickNearby, priceFor } from './adopt.mjs';
 import { PREVIEW, checkStatus, loadPanels, startCheckout } from './api';
 import { TEXT } from './text.mjs';
@@ -182,6 +183,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
                     <ul className={styles.bundleList}>
                         {BUNDLES.map(bundle => (
                             <li key={bundle.panels} className={styles.bundle}>
+                                <span className={styles.bundleTier}>{t.tiers[bundle.panels]}</span>
                                 <span className={styles.bundleCount}>{t.panels(bundle.panels)}</span>
                                 <span className={styles.bundlePrice}>{t.kr(bundle.price)}</span>
                                 {bundle.panels > 1 && <span className={styles.bundleSave}>{t.save(bundle.panels * BUNDLES[0].price - bundle.price)}</span>}
@@ -290,6 +292,9 @@ export default function AdoptPicker({ text = TEXT.en }) {
                     </p>
                 </section>
             </div>
+
+            {/* Thank-you list (#202), once the page knows which cells are taken. */}
+            {['open', 'closed'].includes(service) && <Givers taken={taken} text={text} />}
         </div>
     );
 }

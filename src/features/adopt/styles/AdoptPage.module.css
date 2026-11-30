@@ -69,9 +69,26 @@
     line-height: 1.6;
 }
 
+/* What the gift goes to (#202): three cards like the steps, and a short note under them. */
+.supportList {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.symbolic {
+    margin-top: 1.25rem;
+    color: #5a6378;
+    font-size: 0.9rem;
+}
+
 @media (max-width: 860px) {
     .intro,
-    .steps {
+    .steps,
+    .supportList {
         grid-template-columns: 1fr;
     }
 }
@@ -150,6 +167,7 @@
 :global(html[data-theme="dark"]) .preview strong { color: var(--dk-accent); }
 :global(html[data-theme="dark"]) .eyebrow { color: var(--dk-accent); }
 :global(html[data-theme="dark"]) .lead,
+:global(html[data-theme="dark"]) .symbolic,
 :global(html[data-theme="dark"]) .stepText { color: var(--dk-muted); }
 :global(html[data-theme="dark"]) .step { background: var(--dk-card); box-shadow: 0 0 0 1px var(--dk-border); }
 :global(html[data-theme="dark"]) .number { color: var(--dk-accent); }
