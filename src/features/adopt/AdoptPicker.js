@@ -16,6 +16,29 @@ function betterDeal(count, total) {
     return null;
 }
 
+// Vipps asks merchants to use their own button (https://developer.vippsmobilepay.com/docs/buttons-and-widgets/buttons/).
+// It is a web component from their CDN; we start the payment ourselves when it is clicked. If the
+// script does not load within a few seconds (blocked, offline), a plain fallback button is shown instead.
+const VIPPS_BUTTON_SCRIPT = 'https://cdn.vippsmobilepay.com/js/button/button.js';
+function useVippsButton(enabled) {
+    const [state, setState] = useState(enabled ? 'loading' : 'fallback'); // loading | ready | fallback
+    useEffect(() => {
+        if (!enabled || typeof window === 'undefined' || !window.customElements) { setState('fallback'); return; }
+        if (window.customElements.get('vipps-mobilepay-button')) { setState('ready'); return; }
+        if (!document.querySelector(`script[src="${VIPPS_BUTTON_SCRIPT}"]`)) {
+            const script = document.createElement('script');
+            script.src = VIPPS_BUTTON_SCRIPT;
+            script.async = true;
+            document.head.appendChild(script);
+        }
+        let done = false;
+        const timer = setTimeout(() => { if (!done) setState('fallback'); }, 5000);
+        window.customElements.whenDefined('vipps-mobilepay-button').then(() => { done = true; clearTimeout(timer); setState('ready'); });
+        return () => { done = true; clearTimeout(timer); };
+    }, [enabled]);
+    return state;
+}
+
 export default function AdoptPicker({ text = TEXT.en }) {
     const t = text.picker;
     const router = useRouter();
@@ -29,6 +52,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
     // Messages are kept as keys, so they follow the language switch.
     const [error, setError] = useState(null); // { key, status? }
     const [payment, setPayment] = useState(null); // { state: checking | paid | cancelled | failed | unknown, panels }
+    const vippsButton = useVippsButton(!PREVIEW);
 
     const selectedSet = useMemo(() => new Set(selected), [selected]);
     const price = priceFor(selected.length);
@@ -230,14 +254,19 @@ export default function AdoptPicker({ text = TEXT.en }) {
                     />
                     <p className={styles.hint}>{t.emailHint}</p>
 
-                    <button
-                        type="button"
-                        className={styles.vipps}
-                        onClick={pay}
-                        disabled={selected.length === 0 || !['open', 'preview'].includes(service) || sending}
-                    >
-                        {sending ? t.opening : selected.length > 0 ? t.payAmount(price.total) : t.pay}
-                    </button>
+                    {/* Vipps' own button when it can be used (their brand rules); a plain fallback if their script is blocked. */}
+                    {sending ? <p className={styles.payState}>{t.opening}</p>
+                        : selected.length === 0 ? <p className={styles.payState}>{t.choosePanels}</p>
+                        // Closed, offline or still loading: the status line below says why there is no button.
+                        : !['open', 'preview'].includes(service) ? null
+                        // The component has its own <button> inside, so keyboard and screen readers work without extra roles.
+                        : vippsButton === 'ready' ? <div className={styles.vippsOfficial}>
+                            <vipps-mobilepay-button brand="vipps" language={text === TEXT.nb ? 'no' : 'en'} verb="donate" stretched="true" rounded="true" onClick={pay} />
+                        </div>
+                        : vippsButton === 'loading' ? <div className={styles.vippsOfficial} style={{ minHeight: 44 }} aria-busy="true" />
+                        : <button type="button" className={styles.vipps} onClick={pay}>
+                            {t.payAmount(price.total)}
+                        </button>}
                     <div aria-live="polite">
                         {errorText && <p className={styles.error}>{errorText}</p>}
                         {notice && <p className={styles.notice}>{t[notice]}</p>}
