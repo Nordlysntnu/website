@@ -59,8 +59,10 @@ export function cleanEmail(value) {
 
 // The car seen from above, as in the team's drawing of the solar array: standing up, rear at the top
 // and nose at the bottom. Each module is a block of solar cells, and each cell is one panel to adopt.
-// A normal cell lies across the car; in modules marked turned the cells are turned 90 degrees.
+// A normal cell lies across the car; in modules marked turned (* in the drawing) the cells are turned 90 degrees.
 // Panel ids are the module letter and the cell number, for example C17. Keep them stable once panels are adopted.
+// Layout of 30 Nov 2026 (#193). Unchanged modules kept their letters; the front 1x5 kept T because T3 was
+// already adopted. L, P, Q and R belonged to the first layout and are not used.
 const CELL = { across: 38, along: 20 };
 const MODULES = [
     // letter, left and top (measured from the rear left corner of the array), rows, columns, turned
@@ -68,10 +70,10 @@ const MODULES = [
     ['C', 0, 240, 12, 4], ['D', 152, 240, 12, 4],
     ['E', 0, 480, 9, 4], ['F', 152, 480, 9, 4],
     ['G', 0, 660, 1, 5, true], ['H', 204, 660, 1, 5, true],
-    ['J', 12, 698, 12, 2], ['K', 214, 698, 10, 1], ['L', 252, 698, 12, 1],
+    ['J', 12, 698, 12, 2], ['K', 214, 698, 9, 2],
     ['M', 34, 951, 2, 3, true], ['N', 210, 951, 2, 3, true],
-    ['P', 99, 1007, 1, 1], ['Q', 167, 1007, 1, 1],
-    ['R', 75, 1031, 3, 1], ['S', 114, 1031, 5, 2], ['T', 191, 1031, 3, 1],
+    ['S', 62, 1031, 1, 9, true],
+    ['T', 102, 1071, 1, 5, true],
 ];
 
 const pad = 10; // Body around the array.
