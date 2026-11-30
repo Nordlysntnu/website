@@ -85,7 +85,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
                 try {
                     const result = await checkStatus(reference);
                     if (result.status !== 'pending') {
-                        setPayment({ state: result.status, panels: result.panels });
+                        setPayment({ state: result.status, panels: result.panels, reference });
                         refresh();
                         return;
                     }
@@ -170,6 +170,10 @@ export default function AdoptPicker({ text = TEXT.en }) {
                         <>
                             <h3 className={styles.resultTitle}>{t.thanks}</h3>
                             <p>{t.paid(payment.panels)}</p>
+                            {/* The diploma page (#200); the reference only this browser knows opens it. */}
+                            <Link className={styles.diplomaLink} href={{ pathname: '/adopt/diploma', query: { reference: payment.reference } }}>
+                                {t.diplomaLink}
+                            </Link>
                         </>
                     )}
                     {['cancelled', 'failed', 'unknown'].includes(payment.state) && <p>{t[payment.state]}</p>}
