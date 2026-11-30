@@ -1,4 +1,4 @@
-// Every name a buyer writes for "Adopt a solar panel" waits for an administrator before it is shown.
+// Every name a buyer writes for "Adopt a solar cell" waits for an administrator before it is shown.
 // These checks only mark names the reviewer should look at first; they never approve or hide a name.
 
 export type NameReview = 'pending' | 'approved' | 'hidden' | 'none'

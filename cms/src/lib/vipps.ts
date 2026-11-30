@@ -1,7 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 
 /**
- * Vipps MobilePay ePayment API, used for "Adopt a solar panel".
+ * Vipps MobilePay ePayment API, used for "Adopt a solar cell".
  * VIPPS_ENV: test (apitest.vipps.no), production (api.vipps.no) or mock (local testing only).
  * Without VIPPS_ENV adoption is closed. Keys live only in the CMS env file, never in Git.
  */

@@ -111,7 +111,10 @@ export async function startCheckout(options: {
   const problem = validPanelSelection(panels)
   if (problem) throw new AdoptError(problem, 400)
   const chosen = panels as string[]
+  // The name is required for the accounts (#195). Whether it is shown on the car is the giver's choice.
   const name = cleanName(body.name)
+  if (!name) throw new AdoptError('Write your name. We need it for our accounts.', 400)
+  const showName = body.showName !== false
   const email = cleanEmail(body.email)
   if (email === null) throw new AdoptError('Check the email address, or leave it empty.', 400)
 
@@ -119,11 +122,11 @@ export async function startCheckout(options: {
     await settleStale(store, vipps, now)
     const holding = await store.holding(now)
     const taken = new Set(holding.flatMap(other => other.panels))
-    if (chosen.some(id => taken.has(id))) throw new AdoptError('Some of these panels were just taken. Please choose others.', 409)
+    if (chosen.some(id => taken.has(id))) throw new AdoptError('Some of these cells were just taken. Please choose others.', 409)
     const heldByClient = holding.filter(other => other.client === client && other.status !== 'paid')
       .reduce((sum, other) => sum + other.panelCount, 0)
     if (heldByClient + chosen.length > MAX_HELD_PER_CLIENT) {
-      throw new AdoptError('You already have panels waiting for payment. Finish or cancel that payment first.', 429)
+      throw new AdoptError('You already have cells waiting for payment. Finish or cancel that payment first.', 429)
     }
     const { total } = priceFor(chosen.length)
     return store.create({
@@ -132,11 +135,11 @@ export async function startCheckout(options: {
       panels: chosen,
       panelCount: chosen.length,
       amount: total,
-      displayName: name || null,
-      showName: Boolean(name) && body.showName !== false,
-      // Every name waits for an administrator before it is shown on the website.
-      nameReview: name ? 'pending' : 'none',
-      nameFlags: nameFlagText(name),
+      displayName: name,
+      showName,
+      // Every name to be shown waits for an administrator first. A name kept off the car needs no review.
+      nameReview: showName ? 'pending' : 'none',
+      nameFlags: showName ? nameFlagText(name) : null,
       email: email || null,
       expiresAt: new Date(now.getTime() + HOLD_MINUTES * 60_000).toISOString(),
       client,
@@ -149,7 +152,7 @@ export async function startCheckout(options: {
       reference: adoption.reference,
       amountOre: adoption.amount * 100,
       // Shown in the Vipps app. Adopting is a gift to Nordlys, with the name on the panel as a thank-you.
-      description: `Gave til Nordlys NTNU – ${count} solcellepanel${count === 1 ? '' : 'er'}`,
+      description: `Gave til Nordlys NTNU – ${count} solcelle${count === 1 ? '' : 'r'}`,
       returnUrl: `${websiteURL}/adopt?reference=${adoption.reference}`,
     })
     return { reference: adoption.reference, redirectUrl }

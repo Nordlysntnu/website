@@ -335,7 +335,7 @@ export interface LegacyImport {
   createdAt: string;
 }
 /**
- * Solar panels adopted on the website. Vipps updates the status automatically. A name is shown on the website only after you set "Name review" to Approved. Choose Hidden for names that are rude, a company or an ad; the panels stay adopted without a name. The terms (/terms, section 2) promise the money back when we refuse a name: refund the payment in the Vipps business portal. The dashboard links to the names waiting for review. To approve several at once, tick them in the list and use Edit.
+ * Solar cells adopted on the website. Vipps updates the status automatically. Every giver writes a name, which goes to the finance sheet with the payment. It is shown on the website only if the giver ticked "Show name on the car" and you set "Name review" to Approved. Choose Hidden for names that are rude, a company or an ad; the cells stay adopted without a name. The terms (/terms, section 2) promise the money back when we refuse a name: refund the payment in the Vipps business portal. The dashboard links to the names waiting for review. To approve several at once, tick them in the list and use Edit.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "panel-adoptions".
@@ -359,7 +359,7 @@ export interface PanelAdoption {
    */
   amount: number;
   /**
-   * Name the buyer chose for the panels. You may correct the spelling.
+   * The giver's name. You may correct the spelling.
    */
   displayName?: string | null;
   /**
@@ -370,14 +370,17 @@ export interface PanelAdoption {
    * Why the name may need a careful look (company, link, rude word). Empty for ordinary names.
    */
   nameFlags?: string | null;
+  /**
+   * The giver chose this. Unticked: the name is only for the accounts and is never shown.
+   */
   showName?: boolean | null;
   /**
-   * Optional. Only to thank the buyer and send news about the car; never shown on the website. Clear it if the buyer asks.
+   * Optional. Goes to the finance sheet, and is used to thank the giver and send news about the car; never shown on the website. Clear it if the giver asks.
    */
   email?: string | null;
   vippsState?: string | null;
   /**
-   * The panels are held until this time while the buyer pays.
+   * The cells are held until this time while the giver pays.
    */
   expiresAt: string;
   paidAt?: string | null;
