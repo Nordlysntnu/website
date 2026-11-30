@@ -135,6 +135,68 @@ export function validPanelSelection(ids) {
     return null;
 }
 
+// "Pick 5 for me": cells that lie next to each other (#198). Keeps the cells already chosen and adds the free
+// cells nearest to the group, one at a time. With nothing chosen it starts from several random free cells and
+// keeps the tightest group. A cell in another module counts as further away, so a group stays in one module
+// when it fits there.
+const panelById = new Map(PANELS.map(panel => [panel.id, panel]));
+const centreOf = panel => [panel.x + panel.w / 2, panel.y + panel.h / 2];
+const OTHER_MODULE = 40; // Extra distance for a cell outside the group's modules (about two cell lengths).
+
+function growGroup(start, count, free) {
+    const group = [...start];
+    const left = new Set(free.filter(id => !group.includes(id)));
+    let spread = 0;
+    while (group.length < count && left.size) {
+        const cells = group.map(id => panelById.get(id));
+        const cx = cells.reduce((sum, cell) => sum + centreOf(cell)[0], 0) / cells.length;
+        const cy = cells.reduce((sum, cell) => sum + centreOf(cell)[1], 0) / cells.length;
+        const modules = new Set(cells.map(cell => cell.module));
+        let best = null;
+        let bestScore = Infinity;
+        for (const id of left) {
+            const cell = panelById.get(id);
+            const [x, y] = centreOf(cell);
+            const score = Math.hypot(x - cx, y - cy) + (modules.has(cell.module) ? 0 : OTHER_MODULE);
+            if (score < bestScore) { best = id; bestScore = score; }
+        }
+        group.push(best);
+        left.delete(best);
+        spread += bestScore;
+    }
+    return { group, spread };
+}
+
+export function pickNearby(count, chosen = [], taken = new Set(), random = Math.random) {
+    const kept = chosen.filter(id => panelById.has(id) && !taken.has(id)).slice(0, count);
+    const free = PANELS.map(panel => panel.id).filter(id => !taken.has(id) && !kept.includes(id));
+    if (kept.length >= count || !free.length) return kept;
+    if (kept.length) return growGroup(kept, count, free).group;
+    const seeds = [...free];
+    for (let i = seeds.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [seeds[i], seeds[j]] = [seeds[j], seeds[i]];
+    }
+    let best = null;
+    for (const seed of seeds.slice(0, 24)) {
+        const tried = growGroup([seed], count, free);
+        if (!best || tried.spread < best.spread) best = tried;
+    }
+    return best.group;
+}
+
+// Where on Lumholtz a group of cells sits, for the diploma (#200): the area most of the cells are in.
+// The car is drawn with the rear at the top, so A–D are the rear deck and S and T the nose.
+const AREAS = { A: 'rear', B: 'rear', C: 'rear', D: 'rear', E: 'middle', F: 'middle', G: 'cockpit', H: 'cockpit', J: 'cockpit', K: 'cockpit', M: 'cockpit', N: 'cockpit', S: 'front', T: 'front' };
+export function cellArea(ids) {
+    const counts = {};
+    for (const id of ids ?? []) {
+        const area = AREAS[panelById.get(id)?.module];
+        if (area) counts[area] = (counts[area] ?? 0) + 1;
+    }
+    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'middle';
+}
+
 // The bundle a number of cells belongs to, for its name ("Pådriver" for 5 or more, #202).
 export function tierFor(count) {
     return [...BUNDLES].reverse().find(bundle => count >= bundle.panels)?.panels ?? BUNDLES[0].panels;

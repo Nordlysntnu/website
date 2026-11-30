@@ -1,0 +1,87 @@
+.page {
+    min-height: 100vh;
+    padding: 1.25rem 1rem 3rem;
+    background: #e6e9f1;
+    color: #152242;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    max-width: 1100px;
+    margin: 0 auto 1.25rem;
+}
+
+.back {
+    color: #152242;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+.download {
+    padding: 0.7rem 1.25rem;
+    border: 0;
+    border-radius: 0.4rem;
+    color: #ffffff;
+    background: #ce1046;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.download:hover {
+    background: #b20b3a;
+}
+
+.hint {
+    margin: 0;
+    color: #4a5368;
+    font-size: 0.85rem;
+}
+
+.language {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid #b8c0d2;
+    border-radius: 100px;
+    color: #152242;
+    background: #ffffff;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.download:focus-visible,
+.language:focus-visible,
+.back:focus-visible {
+    outline: 3px solid #ff1053;
+    outline-offset: 3px;
+}
+
+.message {
+    max-width: 40rem;
+    margin: 3rem auto;
+    text-align: center;
+}
+
+@media print {
+    .page {
+        min-height: 0;
+        padding: 0;
+        background: none;
+    }
+
+    .toolbar {
+        display: none;
+    }
+}

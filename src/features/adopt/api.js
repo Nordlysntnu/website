@@ -32,3 +32,6 @@ export const startCheckout = ({ panels, name, showName, email }) => call('checko
 
 // { status: 'pending' | 'paid' | 'cancelled' | 'failed', panels }
 export const checkStatus = reference => call(`status?reference=${encodeURIComponent(reference)}`);
+
+// { name, cells, amount, paidAt } for a paid adoption (#200); 404 otherwise.
+export const loadDiploma = reference => call(`diploma?reference=${encodeURIComponent(reference)}`);

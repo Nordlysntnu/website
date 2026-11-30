@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BODY_POINTS, BUNDLES, CANOPY, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cleanEmail, giversFrom, tierFor, cleanName, priceFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
+import { BODY_POINTS, BUNDLES, CANOPY, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cellArea, cleanEmail, cleanName, giversFrom, pickNearby, priceFor, tierFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
 import { DIRECTIONS, neighbour } from '../src/features/adopt/keyboard.mjs';
+import { TEXT as ADOPT_TEXT } from '../src/features/adopt/text.mjs';
 
 test('one panel costs 100 kr and bundles give the cheapest combination', () => {
   assert.deepEqual(BUNDLES.map(bundle => [bundle.panels, bundle.price]), [[1, 100], [5, 400], [10, 700]]);
@@ -81,6 +82,33 @@ test('the arrow keys reach every panel, with the car upright and on its side', (
   assert.equal(neighbour(a1, 'ArrowRight', false).id, 'A5', 'on its side the rows run left to right');
 });
 
+test('"pick for me" chooses free cells next to each other', () => {
+  const byId = new Map(PANELS.map(panel => [panel.id, panel]));
+  const centre = id => [byId.get(id).x + byId.get(id).w / 2, byId.get(id).y + byId.get(id).h / 2];
+  const widest = ids => Math.max(...ids.flatMap(a => ids.map(b => Math.hypot(centre(a)[0] - centre(b)[0], centre(a)[1] - centre(b)[1]))));
+  let seed = 1;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let round = 0; round < 20; round++) {
+    for (const count of [5, 10]) {
+      const ids = pickNearby(count, [], new Set(), random);
+      assert.equal(new Set(ids).size, count);
+      assert.equal(new Set(ids.map(id => byId.get(id).module)).size, 1, `${count} cells fit in one module: ${ids}`);
+      assert.ok(widest(ids) < (count === 5 ? 90 : 120), `${count} cells lie close together: ${ids}`);
+    }
+  }
+  // Taken cells are skipped, chosen cells are kept, and the new ones are their neighbours.
+  const taken = new Set(['A6', 'A7']);
+  const grown = pickNearby(5, ['A1', 'A2'], taken, random);
+  assert.deepEqual(grown.slice(0, 2), ['A1', 'A2']);
+  assert.ok(grown.every(id => !taken.has(id) && byId.get(id).module === 'A'), String(grown));
+  assert.ok(widest(grown) < 90, String(grown));
+  // A small module that is nearly full: the group spills over to the nearest free cells.
+  const front = pickNearby(5, ['T3'], new Set(['T1', 'T2', 'T4']), random);
+  assert.equal(front.length, 5);
+  assert.ok(front.includes('T5') && !front.some(id => ['T1', 'T2', 'T4'].includes(id)), String(front));
+  assert.deepEqual(pickNearby(3, [], new Set(PANELS.map(panel => panel.id))), [], 'nothing to pick on a full car');
+});
+
 test('bundles have names, and the thank-you list groups approved names by gift', () => {
   assert.deepEqual([1, 4, 5, 9, 10, 23].map(tierFor), [1, 1, 5, 5, 10, 10]);
   const taken = [
@@ -104,6 +132,22 @@ test('panel choices and names from buyers are checked', () => {
   assert.equal(cleanName('  Kari ‮ Nordmann\u0007 '), 'Kari Nordmann');
   assert.equal(cleanName('x'.repeat(80)).length, 40);
   assert.equal(cleanName(undefined), '');
+});
+
+test('the diploma says where on Lumholtz the cells sit, in both languages', () => {
+  assert.equal(cellArea(['T3']), 'front');
+  assert.equal(cellArea(['A1', 'A2', 'B3']), 'rear');
+  assert.equal(cellArea(['J1', 'J2', 'E1']), 'cockpit');
+  assert.equal(cellArea(['E5', 'F6']), 'middle');
+  for (const language of ['en', 'nb']) {
+    const t = ADOPT_TEXT[language].diploma;
+    assert.deepEqual(Object.keys(t.area).sort(), ['cockpit', 'front', 'middle', 'rear']);
+    assert.match(t.forAdopting(1), /Lumholtz/);
+    assert.match(t.formatDate('2026-11-30T23:30:00Z'), /1/, 'the date is in Norwegian time (1 December)');
+  }
+  assert.equal(ADOPT_TEXT.nb.diploma.forAdopting(5), 'for å ha adoptert 5 solceller på Lumholtz med en gave på');
+  assert.equal(ADOPT_TEXT.en.diploma.cellIs(['T3']), 'Your adopted cell is T3');
+  assert.equal(ADOPT_TEXT.nb.diploma.sits(1, ADOPT_TEXT.nb.diploma.area.front), 'Den sitter foran på Lumholtz, merket med rosa under.');
 });
 
 test('the email is optional, and checked when it is given', () => {

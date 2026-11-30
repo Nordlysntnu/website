@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import CarPanels from './CarPanels';
 import Givers from './Givers';
-import { BUNDLES, EMAIL_MAX, MAX_PANELS_PER_ORDER, NAME_MAX, PANELS, cleanEmail, cleanName, priceFor } from './adopt.mjs';
+import { BUNDLES, EMAIL_MAX, MAX_PANELS_PER_ORDER, NAME_MAX, PANELS, cleanEmail, cleanName, pickNearby, priceFor } from './adopt.mjs';
 import { PREVIEW, checkStatus, loadPanels, startCheckout } from './api';
 import { TEXT } from './text.mjs';
 import styles from './styles/AdoptPicker.module.css';
@@ -86,7 +86,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
                 try {
                     const result = await checkStatus(reference);
                     if (result.status !== 'pending') {
-                        setPayment({ state: result.status, panels: result.panels });
+                        setPayment({ state: result.status, panels: result.panels, reference });
                         refresh();
                         return;
                     }
@@ -114,17 +114,10 @@ export default function AdoptPicker({ text = TEXT.en }) {
         });
     };
 
-    // Chooses panels at random among the free ones, keeping panels already chosen.
+    // Chooses free cells next to each other, keeping cells already chosen (#198).
     const pickFor = count => {
         setError(null);
-        const remaining = free.filter(panel => !selectedSet.has(panel.id)).map(panel => panel.id);
-        const kept = selected.slice(0, count);
-        const needed = Math.max(0, count - kept.length);
-        for (let i = remaining.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
-        }
-        setSelected([...kept, ...remaining.slice(0, needed)]);
+        setSelected(pickNearby(count, selected, new Set(taken.keys())));
     };
 
     async function pay() {
@@ -171,6 +164,10 @@ export default function AdoptPicker({ text = TEXT.en }) {
                         <>
                             <h3 className={styles.resultTitle}>{t.thanks}</h3>
                             <p>{t.paid(payment.panels)}</p>
+                            {/* The diploma page (#200); the reference only this browser knows opens it. */}
+                            <Link className={styles.diplomaLink} href={{ pathname: '/adopt/diploma', query: { reference: payment.reference } }}>
+                                {t.diplomaLink}
+                            </Link>
                         </>
                     )}
                     {['cancelled', 'failed', 'unknown'].includes(payment.state) && <p>{t[payment.state]}</p>}

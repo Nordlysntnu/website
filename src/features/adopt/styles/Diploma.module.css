@@ -1,0 +1,294 @@
+/* The giver's diploma (#200). Everything inside a page is sized in cqw (1% of the page width), so the
+   pages scale with the screen and print at exactly A4 landscape. */
+
+.sheets {
+    display: grid;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.sheet {
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 297 / 210;
+    background: #152242;
+    box-shadow: 0 18px 40px -24px rgba(21, 34, 66, 0.55);
+    color: #152242;
+    /* A classic serif with ordinary (lining) numbers, so cell ids like E36 read well. */
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Iowan Old Style', 'Times New Roman', serif;
+    font-variant-numeric: lining-nums;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.frame {
+    position: absolute;
+    z-index: 2;
+    inset: 3cqw;
+    padding: 4cqw 6cqw;
+    border: 0.35cqw solid #ce1046;
+    outline: 0.12cqw solid #ce1046;
+    outline-offset: -1.1cqw;
+    color: #152242;
+    background: #f3f4f8;
+}
+
+.frame p {
+    margin: 0;
+}
+
+/* The site's dark mode colours headings and text light; the diploma is always a light page. */
+.frame h1,
+.frame h2,
+.frame p {
+    color: inherit;
+    -webkit-text-fill-color: currentColor;
+}
+
+/* Page 1: the certificate */
+.certificate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.donor {
+    font-size: 2.6cqw;
+}
+
+.title {
+    margin: 0.2cqw 0 0;
+    font-family: inherit;
+    font-size: 7.4cqw;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.ornament {
+    display: flex;
+    align-items: center;
+    gap: 1cqw;
+    width: 42%;
+    margin: 1.4cqw 0 1.6cqw;
+}
+
+.ornament span {
+    flex: 1;
+    height: 0.12cqw;
+    background: #152242;
+}
+
+.ornament b {
+    font-size: 2.2cqw;
+    font-weight: 400;
+}
+
+.presented {
+    font-size: 1.55cqw;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.name {
+    width: 72%;
+    margin-top: 1.2cqw !important;
+    padding-bottom: 0.6cqw;
+    border-bottom: 0.15cqw solid #152242;
+    color: #1f3a78;
+    font-size: 5cqw;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nameMedium {
+    font-size: 4cqw;
+}
+
+.nameLong {
+    font-size: 3cqw;
+}
+
+.for {
+    margin-top: 1.6cqw !important;
+    font-size: 1.9cqw;
+}
+
+.amount {
+    width: 50%;
+    margin-top: 0.8cqw !important;
+    padding-bottom: 0.5cqw;
+    border-bottom: 0.15cqw solid #152242;
+    color: #1f3a78;
+    font-size: 2.8cqw;
+    letter-spacing: 0.06em;
+}
+
+/* Room on the right for the logo in the corner. */
+.signatures {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    width: 100%;
+    margin-top: auto;
+    padding: 0 16cqw 0 4cqw;
+    font-size: 1.35cqw;
+}
+
+.signatures > div {
+    display: grid;
+    justify-items: center;
+    gap: 0.4cqw;
+    width: 34%;
+}
+
+.line {
+    display: block;
+    width: 100%;
+    height: 0.12cqw;
+    background: #152242;
+}
+
+.dateValue {
+    font-size: 1.7cqw;
+}
+
+.muted {
+    color: #4a5368;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8cqw;
+    color: #152242;
+    font-family: var(--font-khand), 'Arial Narrow', sans-serif;
+    font-size: 1.9cqw;
+    line-height: 1;
+}
+
+.brand img {
+    width: 3.6cqw;
+    height: auto;
+}
+
+.brand span {
+    display: grid;
+}
+
+.brand strong {
+    font-size: 2.5cqw;
+}
+
+.certificate .brand {
+    position: absolute;
+    right: 3cqw;
+    bottom: 2.6cqw;
+}
+
+/* Page 2: thank you and the car */
+.thanks {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 3.5cqw;
+    padding: 3.4cqw 4.5cqw;
+    font-size: 1.45cqw;
+    line-height: 1.5;
+}
+
+.left,
+.right {
+    display: flex;
+    flex-direction: column;
+    gap: 1cqw;
+}
+
+.left {
+    justify-content: center;
+    padding-right: 3.5cqw;
+    border-right: 0.12cqw solid #152242;
+    text-align: center;
+}
+
+.heading {
+    margin: 0;
+    font-family: inherit;
+    font-size: 2.7cqw;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.right .heading {
+    font-size: 3.3cqw;
+    text-align: center;
+}
+
+.lead {
+    font-size: 1.6cqw;
+}
+
+.thankYou {
+    font-size: 2.1cqw;
+}
+
+/* The team photo from iESC 2026 is wide; show nearly all of it. */
+.photo {
+    width: 100%;
+    margin-top: 1.2cqw;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: 50% 60%;
+    border-radius: 0.4cqw;
+}
+
+.cells {
+    color: #1f3a78;
+    font-size: 1.5cqw;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.right > p {
+    text-align: center;
+}
+
+.car {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0.4cqw 0;
+}
+
+.right .brand {
+    align-self: flex-end;
+    margin-top: auto;
+}
+
+/* Printing or saving as PDF: one page per A4 sheet, nothing else. */
+@media print {
+    .sheets {
+        display: block;
+        max-width: none;
+        gap: 0;
+    }
+
+    .sheet {
+        width: 297mm;
+        height: 210mm;
+        aspect-ratio: auto;
+        box-shadow: none;
+        break-after: page;
+    }
+
+    .sheet:last-child {
+        break-after: auto;
+    }
+}
