@@ -11,7 +11,7 @@ export const PanelAdoptions: CollectionConfig = {
   admin: {
     useAsTitle: 'reference',
     defaultColumns: ['displayName', 'nameReview', 'nameFlags', 'status', 'panelCount', 'amount', 'createdAt'],
-    description: 'Solar panels adopted on the website. Vipps updates the status automatically. A name is shown on the website only after you set "Name review" to Approved. Choose Hidden for names that are rude, a company or an ad; the panels stay adopted without a name. The terms (/terms, section 2) promise the money back when we refuse a name: refund the payment in the Vipps business portal. The dashboard links to the names waiting for review. To approve several at once, tick them in the list and use Edit.',
+    description: 'Solar panels adopted on the website. Vipps updates the status automatically. Every giver writes a name, which goes to the finance sheet with the payment. It is shown on the website only if the giver ticked "Show name on the car" and you set "Name review" to Approved. Choose Hidden for names that are rude, a company or an ad; the panels stay adopted without a name. The terms (/terms, section 2) promise the money back when we refuse a name: refund the payment in the Vipps business portal. The dashboard links to the names waiting for review. To approve several at once, tick them in the list and use Edit.',
     hidden: ({ user }) => !isAdministrator(user as Parameters<typeof isAdministrator>[0]),
   },
   hooks: {
@@ -40,14 +40,15 @@ export const PanelAdoptions: CollectionConfig = {
     { name: 'panels', type: 'json', required: true, access: serverOnly, admin: { readOnly: true } },
     { name: 'panelCount', type: 'number', required: true, access: serverOnly, admin: { readOnly: true } },
     { name: 'amount', type: 'number', required: true, access: serverOnly, admin: { readOnly: true, description: 'Whole kroner.' } },
-    { name: 'displayName', type: 'text', maxLength: 40, admin: { description: 'Name the buyer chose for the panels. You may correct the spelling.' } },
+    { name: 'displayName', type: 'text', maxLength: 40, admin: { description: 'The giver\'s name. You may correct the spelling.' } },
     { name: 'nameReview', label: 'Name review', type: 'select', required: true, defaultValue: 'pending', index: true, options: NAME_REVIEW_OPTIONS,
       admin: { description: 'Only Approved names are shown on the website.' } },
     { name: 'nameFlags', label: 'Check', type: 'text', access: serverOnly,
       admin: { readOnly: true, description: 'Why the name may need a careful look (company, link, rude word). Empty for ordinary names.' } },
-    // The buyer's own choice. The adopt page always sends true; kept for old orders.
-    { name: 'showName', type: 'checkbox', defaultValue: true, access: serverOnly, admin: { hidden: true } },
-    { name: 'email', type: 'email', admin: { description: 'Optional. Only to thank the buyer and send news about the car; never shown on the website. Clear it if the buyer asks.' } },
+    // The giver's own choice on the adopt page (#195).
+    { name: 'showName', label: 'Show name on the car', type: 'checkbox', defaultValue: true, access: serverOnly,
+      admin: { readOnly: true, description: 'The giver chose this. Unticked: the name is only for the accounts and is never shown.' } },
+    { name: 'email', type: 'email', admin: { description: 'Optional. Goes to the finance sheet, and is used to thank the giver and send news about the car; never shown on the website. Clear it if the giver asks.' } },
     { name: 'vippsState', type: 'text', access: serverOnly, admin: { readOnly: true } },
     { name: 'expiresAt', type: 'date', required: true, index: true, access: serverOnly,
       admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'The panels are held until this time while the buyer pays.' } },

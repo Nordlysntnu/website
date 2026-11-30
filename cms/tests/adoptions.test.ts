@@ -126,7 +126,7 @@ test('checkout holds the panels, sets the price on the server and captures after
   let taken = await publicPanels(store)
   assert.equal(taken.length, 10)
   assert.ok(taken.every(panel => panel.held && panel.name === null), 'unpaid panels are held without a name')
-  await assert.rejects(checkout(store, vipps, { panels: [ids(10)[3]] }, 'client-b'), (error: AdoptError) => error.status === 409)
+  await assert.rejects(checkout(store, vipps, { panels: [ids(10)[3]], name: 'Kari' }, 'client-b'), (error: AdoptError) => error.status === 409)
 
   vipps.state = 'AUTHORIZED'
   const paid = await syncAdoption(store, vipps, rows[0])
@@ -162,30 +162,35 @@ test('names that look like a company, a link or a rude word are marked for the r
 
   const { store, rows } = memoryStore()
   const { vipps } = scriptedVipps('CREATED')
-  await checkout(store, vipps, { panels: ids(1) })
+  await checkout(store, vipps, { panels: ids(1), name: 'Faen AS', showName: false })
   await checkout(store, vipps, { panels: ids(1, 1), name: 'Bygg AS' }, 'client-b')
-  assert.equal(rows[0].nameReview, 'none', 'an adoption without a name has nothing to review')
-  assert.deepEqual([rows[1].nameReview, rows[1].nameFlags], ['pending', 'Company?'])
+  assert.deepEqual([rows[0].displayName, rows[0].showName, rows[0].nameReview, rows[0].nameFlags], ['Faen AS', false, 'none', null],
+    'a name kept off the car is stored for the accounts but has nothing to review')
+  assert.deepEqual([rows[1].showName, rows[1].nameReview, rows[1].nameFlags], [true, 'pending', 'Company?'])
+
+  // Even if someone approves it by mistake, a name the giver kept off the car stays off the page.
+  await store.update(rows[0].id, { status: 'paid', nameReview: 'approved' })
+  assert.ok((await publicPanels(store)).filter(panel => panel.id === ids(1)[0]).every(panel => panel.name === null))
 })
 
 test('cancelled, expired and failed payments free the panels again', async () => {
   const { store, rows } = memoryStore()
   const { vipps } = scriptedVipps('ABORTED')
-  await checkout(store, vipps, { panels: ids(2) })
+  await checkout(store, vipps, { panels: ids(2), name: 'Ola' })
   assert.equal((await syncAdoption(store, vipps, rows[0])).status, 'cancelled')
   assert.equal((await publicPanels(store)).length, 0)
 
   // Still CREATED after the hold ran out: cancelled at Vipps and freed.
   const start = new Date('2026-11-13T10:00:00Z')
   vipps.state = 'CREATED'
-  await checkout(store, vipps, { panels: ids(2) }, 'client-a', start)
+  await checkout(store, vipps, { panels: ids(2), name: 'Ola' }, 'client-a', start)
   const later = new Date(start.getTime() + 16 * 60_000)
   assert.equal((await publicPanels(store, later)).length, 0, 'the hold runs out after 15 minutes')
   assert.equal((await syncAdoption(store, vipps, rows[1], later)).status, 'cancelled')
 
   // Vipps refuses to start the payment.
   const broken = { ...mockVipps(), createPayment: async () => { throw new Error('down') } }
-  await assert.rejects(checkout(store, broken, { panels: ids(1) }), (error: AdoptError) => error.status === 502)
+  await assert.rejects(checkout(store, broken, { panels: ids(1), name: 'Ola' }), (error: AdoptError) => error.status === 502)
   assert.equal(rows[2].status, 'failed')
   assert.equal((await publicPanels(store)).length, 0)
 })
@@ -193,12 +198,14 @@ test('cancelled, expired and failed payments free the panels again', async () =>
 test('checkout rejects bad input and limits how many panels one person can hold', async () => {
   const { store } = memoryStore()
   const vipps = mockVipps()
-  for (const body of [{}, { panels: [] }, { panels: ['Z99'] }, { panels: [ids(1)[0], ids(1)[0]] }, { panels: ids(51) }, { panels: ids(1), email: 'ola@example' }, null]) {
+  const name = 'Ola'
+  for (const body of [{}, { panels: [], name }, { panels: ['Z99'], name }, { panels: [ids(1)[0], ids(1)[0]], name }, { panels: ids(51), name },
+    { panels: ids(1), name, email: 'ola@example' }, { panels: ids(1) }, { panels: ids(1), name: ' \u0000 ' }, null]) {
     await assert.rejects(checkout(store, vipps, body), (error: AdoptError) => error.status === 400, JSON.stringify(body))
   }
-  await checkout(store, vipps, { panels: ids(50) })
-  await assert.rejects(checkout(store, vipps, { panels: ids(1, 60) }), (error: AdoptError) => error.status === 429)
-  await checkout(store, vipps, { panels: ids(1, 60) }, 'client-b')
+  await checkout(store, vipps, { panels: ids(50), name })
+  await assert.rejects(checkout(store, vipps, { panels: ids(1, 60), name }), (error: AdoptError) => error.status === 429)
+  await checkout(store, vipps, { panels: ids(1, 60), name }, 'client-b')
 })
 
 test('the adoption endpoints work end to end with the mock Vipps and real Payload', async () => {
@@ -258,7 +265,7 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   response = await call('/api/adopt/webhook', { method: 'POST', body: '{}' })
   assert.equal(response.status, 404, 'the webhook is off in mock mode')
 
-  // The finance sheet (#182) gets the payment once, without the buyer's name or email.
+  // The finance sheet (#182) gets the payment once, with the giver's name and email (#195).
   const { sendLedgerRows } = await import('../src/lib/adoption-ledger')
   const ledger = { url: 'https://script.google.com/macros/s/test-deployment/exec', secret: 'x'.repeat(32) }
   const sentBodies: string[] = []
@@ -271,8 +278,7 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [reference] })), { sent: 1 })
   const sent = JSON.parse(sentBodies.at(-1)!)
   assert.equal(sent.secret, ledger.secret)
-  assert.deepEqual(sent.rows, [{ reference, paidAt: stored.docs[0].paidAt, amount: 400, panelCount: 5, panels: ids(5).join(', ') }])
-  assert.ok(!sentBodies.at(-1)!.includes('Kari') && !sentBodies.at(-1)!.includes('kari@example.com'), 'no name or email leaves the CMS')
+  assert.deepEqual(sent.rows, [{ reference, paidAt: stored.docs[0].paidAt, name: 'Kari', email: 'kari@example.com', amount: 400, panelCount: 5, panels: ids(5).join(', ') }])
   assert.ok((await payload.findByID({ collection: 'panel-adoptions', id: order.id, overrideAccess: true })).ledgerSentAt)
   const before = sentBodies.length
   assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [] })), { sent: 0 })
