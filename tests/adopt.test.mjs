@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BODY_POINTS, BUNDLES, CANOPY, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cellArea, cleanEmail, cleanName, pickNearby, priceFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
+import { BODY_POINTS, BUNDLES, CANOPY, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cellArea, cleanEmail, cleanName, giversFrom, pickNearby, priceFor, tierFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
 import { DIRECTIONS, neighbour } from '../src/features/adopt/keyboard.mjs';
 import { TEXT as ADOPT_TEXT } from '../src/features/adopt/text.mjs';
 
@@ -107,6 +107,19 @@ test('"pick for me" chooses free cells next to each other', () => {
   assert.equal(front.length, 5);
   assert.ok(front.includes('T5') && !front.some(id => ['T1', 'T2', 'T4'].includes(id)), String(front));
   assert.deepEqual(pickNearby(3, [], new Set(PANELS.map(panel => panel.id))), [], 'nothing to pick on a full car');
+});
+
+test('bundles have names, and the thank-you list groups approved names by gift', () => {
+  assert.deepEqual([1, 4, 5, 9, 10, 23].map(tierFor), [1, 1, 5, 5, 10, 10]);
+  const taken = [
+    { id: 'T3', name: 'Can Arif Oraz', held: false },
+    ...['A1', 'A2', 'A3', 'A4', 'A5'].map(id => ({ id, name: 'Kari', held: false })),
+    { id: 'B1', name: null, held: false },
+    { id: 'B2', name: null, held: true },
+  ];
+  assert.deepEqual(giversFrom(taken), { adopted: 7, givers: [{ name: 'Kari', cells: 5 }, { name: 'Can Arif Oraz', cells: 1 }], unnamed: 1 },
+    'held cells are not counted, names waiting for review are only counted');
+  assert.deepEqual(giversFrom([]), { adopted: 0, givers: [], unnamed: 0 });
 });
 
 test('panel choices and names from buyers are checked', () => {

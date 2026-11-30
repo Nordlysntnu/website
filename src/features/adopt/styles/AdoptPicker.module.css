@@ -37,6 +37,16 @@
     box-shadow: 0 1px 2px rgba(21, 34, 66, 0.06), 0 12px 32px -20px rgba(21, 34, 66, 0.3);
 }
 
+/* Bundle name (#202), for example Pådriver for 5 cells. */
+.bundleTier {
+    grid-column: 1 / -1;
+    color: #ce1046;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
 .bundleCount {
     color: #152242;
     font-family: var(--font-khand), sans-serif;
@@ -74,7 +84,7 @@
 }
 
 .bundle .pick:only-of-type {
-    grid-row: 2;
+    grid-row: 3;
 }
 
 .pick:disabled {
@@ -369,7 +379,8 @@
 :global(html[data-theme="dark"]) .pick,
 :global(html[data-theme="dark"]) .link,
 :global(html[data-theme="dark"]) .deal { color: var(--dk-heading); }
-:global(html[data-theme="dark"]) .bundlePrice { color: var(--dk-accent); }
+:global(html[data-theme="dark"]) .bundlePrice,
+:global(html[data-theme="dark"]) .bundleTier { color: var(--dk-accent); }
 :global(html[data-theme="dark"]) .bundleSave,
 :global(html[data-theme="dark"]) .note,
 :global(html[data-theme="dark"]) .empty,

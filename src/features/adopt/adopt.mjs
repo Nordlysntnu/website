@@ -196,3 +196,19 @@ export function cellArea(ids) {
     }
     return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'middle';
 }
+
+// The bundle a number of cells belongs to, for its name ("Pådriver" for 5 or more, #202).
+export function tierFor(count) {
+    return [...BUNDLES].reverse().find(bundle => count >= bundle.panels)?.panels ?? BUNDLES[0].panels;
+}
+
+// The thank-you list (#202), from the taken cells the page already has: paid cells with an approved
+// name are grouped by name, biggest gifts first; the others are only counted.
+export function giversFrom(taken) {
+    const paid = (taken ?? []).filter(cell => !cell.held);
+    const byName = new Map();
+    for (const cell of paid) if (cell.name) byName.set(cell.name, (byName.get(cell.name) ?? 0) + 1);
+    const givers = [...byName].map(([name, cells]) => ({ name, cells }))
+        .sort((a, b) => b.cells - a.cells || a.name.localeCompare(b.name, 'nb'));
+    return { adopted: paid.length, givers, unnamed: paid.filter(cell => !cell.name).length };
+}
