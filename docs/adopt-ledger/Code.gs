@@ -3,7 +3,7 @@
 // not all of the owner's spreadsheets.
 
 /**
- * Receives paid adoptions ("Adopt a solar panel") from the Nordlys CMS, adds one row per payment
+ * Receives paid adoptions ("Adopt a solar cell") from the Nordlys CMS, adds one row per payment
  * to the "Adopsjoner" tab and emails the finance contact. The CMS sends each payment until this
  * script confirms it, so a payment is never lost and never added twice (rows are matched on the
  * Vipps reference).
@@ -15,8 +15,10 @@
 
 const SHEET_NAME = 'Adopsjoner';
 // Columns are found by their header, so they can be moved but not renamed. A header added in a later
-// version (Navn and E-post came with #195) is added to the right of the existing columns.
-const HEADERS = ['Betalt', 'Vipps-referanse', 'Navn', 'E-post', 'Beløp (kr)', 'Antall paneler', 'Paneler', 'Ført', 'Notater'];
+// version (Navn and E-post came with #195) is added to the right of the existing columns, and an old
+// header is renamed where it stands (#196: the page says cells, not panels).
+const HEADERS = ['Betalt', 'Vipps-referanse', 'Navn', 'E-post', 'Beløp (kr)', 'Antall celler', 'Celler', 'Ført', 'Notater'];
+const RENAMED = { 'Antall paneler': 'Antall celler', 'Paneler': 'Celler' };
 const TIME_ZONE = 'Europe/Oslo';
 
 // Run this once from the editor. It is the first function, so the Run button picks it by default.
@@ -67,8 +69,8 @@ function doPost(e) {
       values[column('Navn') - 1] = entry.name;
       values[column('E-post') - 1] = entry.email;
       values[column('Beløp (kr)') - 1] = entry.amount;
-      values[column('Antall paneler') - 1] = entry.count;
-      values[column('Paneler') - 1] = entry.panels;
+      values[column('Antall celler') - 1] = entry.count;
+      values[column('Celler') - 1] = entry.panels;
       sheet.appendRow(values);
       sheet.getRange(sheet.getLastRow(), column('Betalt')).setNumberFormat('dd.mm.yyyy hh:mm');
       known.add(reference);
@@ -83,12 +85,12 @@ function doPost(e) {
     const total = added.reduce((sum, row) => sum + row.amount, 0);
     const lines = added.map(row => [
       Utilities.formatDate(row.paid, TIME_ZONE, 'dd.MM.yyyy HH:mm'), row.name || '(uten navn)', row.amount + ' kr',
-      row.count + ' panel' + (row.count === 1 ? '' : 'er') + ' (' + row.panels + ')', row.reference,
+      row.count + ' celle' + (row.count === 1 ? '' : 'r') + ' (' + row.panels + ')', row.reference,
     ].join('  ·  '));
     MailApp.sendEmail({
       to: email,
       subject: 'Ny adopsjon: ' + total + ' kr (' + added.length + (added.length === 1 ? ' betaling' : ' betalinger') + ')',
-      body: 'Nye gaver via «Adopter et solcellepanel» (Vipps):\n\n' + lines.join('\n') +
+      body: 'Nye gaver via «Adopter en solcelle» (Vipps):\n\n' + lines.join('\n') +
         '\n\nRadene ligger i fanen «' + SHEET_NAME + '»: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl() +
         '\n\nBeløpene er brutto. Vipps-gebyret og utbetalingen står i oppgjørsrapporten i Vipps-portalen (Rapporter).',
     });
@@ -106,6 +108,12 @@ function getSheet() {
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
   }
   const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+  headers.forEach((header, i) => {
+    if (RENAMED[header] && headers.indexOf(RENAMED[header]) < 0) {
+      headers[i] = RENAMED[header];
+      sheet.getRange(1, i + 1).setValue(headers[i]);
+    }
+  });
   HEADERS.filter(header => headers.indexOf(header) < 0).forEach(header => {
     headers.push(header);
     sheet.getRange(1, headers.length).setValue(header).setFontWeight('bold');
