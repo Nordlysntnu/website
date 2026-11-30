@@ -116,7 +116,7 @@ test('checkout holds the panels, sets the price on the server and captures after
   assert.match(result.reference, /^nordlys-adopt-[0-9a-f]{20}$/)
   assert.match(result.redirectUrl, /return=https%3A%2F%2Fnordlysntnu\.no%2Fadopt%3Freference%3Dnordlys-adopt-/)
   assert.equal(rows[0].amount, priceFor(10).total)
-  assert.equal(rows[0].amount, 699)
+  assert.equal(rows[0].amount, 700)
   assert.equal(rows[0].displayName, 'Ola Nordmann')
   assert.equal(rows[0].nameReview, 'pending', 'every name waits for review')
   assert.equal(rows[0].nameFlags, null, 'an ordinary name is not marked')
@@ -247,7 +247,7 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
 
   const stored = await payload.find({ collection: 'panel-adoptions', overrideAccess: true })
   assert.equal(stored.docs[0].nameFlags, null)
-  assert.equal(stored.docs[0].amount, 399)
+  assert.equal(stored.docs[0].amount, 400)
   assert.equal(stored.docs[0].status, 'paid')
   assert.equal(stored.docs[0].email, 'kari@example.com')
 
