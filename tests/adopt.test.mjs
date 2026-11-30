@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BODY_POINTS, BUNDLES, CANOPY, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cleanEmail, cleanName, priceFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
+import { BODY_POINTS, BUNDLES, CANOPY, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cellArea, cleanEmail, cleanName, priceFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
 import { DIRECTIONS, neighbour } from '../src/features/adopt/keyboard.mjs';
+import { TEXT as ADOPT_TEXT } from '../src/features/adopt/text.mjs';
 
 test('one panel costs 100 kr and bundles give the cheapest combination', () => {
   assert.deepEqual(BUNDLES.map(bundle => [bundle.panels, bundle.price]), [[1, 100], [5, 400], [10, 700]]);
@@ -91,6 +92,22 @@ test('panel choices and names from buyers are checked', () => {
   assert.equal(cleanName('  Kari ‮ Nordmann\u0007 '), 'Kari Nordmann');
   assert.equal(cleanName('x'.repeat(80)).length, 40);
   assert.equal(cleanName(undefined), '');
+});
+
+test('the diploma says where on Lumholtz the cells sit, in both languages', () => {
+  assert.equal(cellArea(['T3']), 'front');
+  assert.equal(cellArea(['A1', 'A2', 'B3']), 'rear');
+  assert.equal(cellArea(['J1', 'J2', 'E1']), 'cockpit');
+  assert.equal(cellArea(['E5', 'F6']), 'middle');
+  for (const language of ['en', 'nb']) {
+    const t = ADOPT_TEXT[language].diploma;
+    assert.deepEqual(Object.keys(t.area).sort(), ['cockpit', 'front', 'middle', 'rear']);
+    assert.match(t.forAdopting(1), /Lumholtz/);
+    assert.match(t.formatDate('2026-11-30T23:30:00Z'), /1/, 'the date is in Norwegian time (1 December)');
+  }
+  assert.equal(ADOPT_TEXT.nb.diploma.forAdopting(5), 'for å ha adoptert 5 solceller på Lumholtz med en gave på');
+  assert.equal(ADOPT_TEXT.en.diploma.cellIs(['T3']), 'Your adopted cell is T3');
+  assert.equal(ADOPT_TEXT.nb.diploma.sits(1, ADOPT_TEXT.nb.diploma.area.front), 'Den sitter foran på Lumholtz, merket med rosa under.');
 });
 
 test('the email is optional, and checked when it is given', () => {
