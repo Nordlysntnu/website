@@ -3,8 +3,8 @@
 
 export const BUNDLES = [
     { panels: 1, price: 100 },
-    { panels: 5, price: 399 },
-    { panels: 10, price: 699 },
+    { panels: 5, price: 400 },
+    { panels: 10, price: 700 },
 ];
 
 export const MAX_PANELS_PER_ORDER = 50;
