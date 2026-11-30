@@ -44,7 +44,7 @@ export async function DemoGuide({ payload }: ServerProps) {
     queue('ready'), queue('changes'), queue('writing'),
     payload.find({ collection: 'posts', overrideAccess: false, user, draft: false, depth: 0, where: publishedWhere, limit: 1 }),
   ])
-  // Names from "Adopt a solar panel" that wait for an administrator before they are shown.
+  // Names from "Adopt a solar cell" that wait for an administrator before they are shown.
   const namesToReview = user.role === 'admin' ? await payload.count({ collection: 'panel-adoptions', overrideAccess: false, user,
     where: { and: [{ status: { equals: 'paid' } }, { nameReview: { equals: 'pending' } }] } }).then(({ totalDocs }) => totalDocs, () => null) : null
   const scheduled = await scheduledPosts(payload, user)

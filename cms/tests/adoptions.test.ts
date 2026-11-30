@@ -121,7 +121,7 @@ test('checkout holds the panels, sets the price on the server and captures after
   assert.equal(rows[0].nameReview, 'pending', 'every name waits for review')
   assert.equal(rows[0].nameFlags, null, 'an ordinary name is not marked')
   assert.equal(rows[0].email, 'ola@example.com')
-  assert.equal(vipps.description, 'Gave til Nordlys NTNU – 10 solcellepaneler', 'Vipps shows the payment as a gift')
+  assert.equal(vipps.description, 'Gave til Nordlys NTNU – 10 solceller', 'Vipps shows the payment as a gift')
 
   let taken = await publicPanels(store)
   assert.equal(taken.length, 10)

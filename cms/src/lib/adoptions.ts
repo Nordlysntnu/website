@@ -122,11 +122,11 @@ export async function startCheckout(options: {
     await settleStale(store, vipps, now)
     const holding = await store.holding(now)
     const taken = new Set(holding.flatMap(other => other.panels))
-    if (chosen.some(id => taken.has(id))) throw new AdoptError('Some of these panels were just taken. Please choose others.', 409)
+    if (chosen.some(id => taken.has(id))) throw new AdoptError('Some of these cells were just taken. Please choose others.', 409)
     const heldByClient = holding.filter(other => other.client === client && other.status !== 'paid')
       .reduce((sum, other) => sum + other.panelCount, 0)
     if (heldByClient + chosen.length > MAX_HELD_PER_CLIENT) {
-      throw new AdoptError('You already have panels waiting for payment. Finish or cancel that payment first.', 429)
+      throw new AdoptError('You already have cells waiting for payment. Finish or cancel that payment first.', 429)
     }
     const { total } = priceFor(chosen.length)
     return store.create({
@@ -152,7 +152,7 @@ export async function startCheckout(options: {
       reference: adoption.reference,
       amountOre: adoption.amount * 100,
       // Shown in the Vipps app. Adopting is a gift to Nordlys, with the name on the panel as a thank-you.
-      description: `Gave til Nordlys NTNU – ${count} solcellepanel${count === 1 ? '' : 'er'}`,
+      description: `Gave til Nordlys NTNU – ${count} solcelle${count === 1 ? '' : 'r'}`,
       returnUrl: `${websiteURL}/adopt?reference=${adoption.reference}`,
     })
     return { reference: adoption.reference, redirectUrl }

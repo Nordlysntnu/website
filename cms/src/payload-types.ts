@@ -335,7 +335,7 @@ export interface LegacyImport {
   createdAt: string;
 }
 /**
- * Solar panels adopted on the website. Vipps updates the status automatically. Every giver writes a name, which goes to the finance sheet with the payment. It is shown on the website only if the giver ticked "Show name on the car" and you set "Name review" to Approved. Choose Hidden for names that are rude, a company or an ad; the panels stay adopted without a name. The terms (/terms, section 2) promise the money back when we refuse a name: refund the payment in the Vipps business portal. The dashboard links to the names waiting for review. To approve several at once, tick them in the list and use Edit.
+ * Solar cells adopted on the website. Vipps updates the status automatically. Every giver writes a name, which goes to the finance sheet with the payment. It is shown on the website only if the giver ticked "Show name on the car" and you set "Name review" to Approved. Choose Hidden for names that are rude, a company or an ad; the cells stay adopted without a name. The terms (/terms, section 2) promise the money back when we refuse a name: refund the payment in the Vipps business portal. The dashboard links to the names waiting for review. To approve several at once, tick them in the list and use Edit.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "panel-adoptions".
@@ -380,7 +380,7 @@ export interface PanelAdoption {
   email?: string | null;
   vippsState?: string | null;
   /**
-   * The panels are held until this time while the buyer pays.
+   * The cells are held until this time while the giver pays.
    */
   expiresAt: string;
   paidAt?: string | null;
