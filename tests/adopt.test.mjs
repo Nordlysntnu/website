@@ -120,9 +120,17 @@ test('the English and Norwegian texts have the same entries', async () => {
     : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, shape(value[key])]))
     : typeof value;
   assert.deepEqual(shape(TEXT.nb), shape(TEXT.en));
-  assert.equal(TEXT.nb.picker.panels(1), '1 panel');
-  assert.equal(TEXT.nb.picker.panels(5), '5 paneler');
+  // The page says cells, not panels (#196).
+  assert.equal(TEXT.nb.picker.panels(1), '1 celle');
+  assert.equal(TEXT.nb.picker.panels(5), '5 celler');
+  assert.equal(TEXT.en.picker.panels(5), '5 cells');
   assert.equal(TEXT.nb.picker.payAmount(1098), 'Gi 1 098 kr med Vipps');
-  assert.match(TEXT.nb.picker.paid(['C17']), /^Panel C17 er nå adoptert av deg\./);
-  assert.match(TEXT.en.picker.paid(['C17', 'C18']), /^Panels C17, C18 are now adopted by you\./);
+  assert.match(TEXT.nb.picker.paid(['C17']), /^Celle C17 er nå adoptert av deg\. Du finner den/);
+  assert.match(TEXT.en.picker.paid(['C17', 'C18']), /^Cells C17, C18 are now adopted by you\./);
+  // Every text a visitor can see, with the functions called on sample values; the keys are left out.
+  const samples = [[['A1']], [['A1', 'A2']], ['A1', 'Kari'], [1], [5]];
+  const texts = value => typeof value === 'string' ? [value]
+    : typeof value === 'function' ? samples.flatMap(args => { try { return [String(value(...args))]; } catch { return []; } })
+    : value && typeof value === 'object' ? Object.values(value).flatMap(texts) : [];
+  for (const text of texts(TEXT)) assert.doesNotMatch(text, /panel/i, 'the page says cells, not panels');
 });

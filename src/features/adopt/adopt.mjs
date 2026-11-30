@@ -1,4 +1,4 @@
-// Shared rules for "Adopt a solar panel", used by the website and the CMS.
+// Shared rules for "Adopt a solar cell", used by the website and the CMS.
 // The CMS always recalculates the price itself; the website only shows it.
 
 export const BUNDLES = [
@@ -128,9 +128,9 @@ export const isPanelId = id => typeof id === 'string' && panelIds.has(id);
 
 // Checks a list of panel ids from a buyer: known ids, no repeats, within the limit.
 export function validPanelSelection(ids) {
-    if (!Array.isArray(ids) || ids.length === 0) return 'Choose at least one panel.';
-    if (ids.length > MAX_PANELS_PER_ORDER) return `You can adopt up to ${MAX_PANELS_PER_ORDER} panels at a time.`;
-    if (new Set(ids).size !== ids.length) return 'A panel was chosen twice.';
-    if (!ids.every(isPanelId)) return 'Unknown panel.';
+    if (!Array.isArray(ids) || ids.length === 0) return 'Choose at least one cell.';
+    if (ids.length > MAX_PANELS_PER_ORDER) return `You can adopt up to ${MAX_PANELS_PER_ORDER} cells at a time.`;
+    if (new Set(ids).size !== ids.length) return 'A cell was chosen twice.';
+    if (!ids.every(isPanelId)) return 'Unknown cell.';
     return null;
 }

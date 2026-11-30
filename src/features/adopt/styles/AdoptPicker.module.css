@@ -219,6 +219,25 @@
     line-height: 1.5;
 }
 
+/* "Show my name on my panels" */
+.check {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 0.35rem;
+    color: #152242;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.check input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: #ce1046;
+    cursor: pointer;
+}
+
 /* Vipps' own button (web component). Brand rules: no hover effects, border or resizing below other buttons. */
 .vippsOfficial {
     width: 100%;
@@ -337,6 +356,7 @@
 :global(html[data-theme="dark"]) .empty,
 :global(html[data-theme="dark"]) .line,
 :global(html[data-theme="dark"]) .label { color: var(--dk-muted); }
+:global(html[data-theme="dark"]) .check { color: var(--dk-text); }
 :global(html[data-theme="dark"]) .line { border-bottom-color: var(--dk-border); }
 :global(html[data-theme="dark"]) .hint { color: #97a2b8; }
 :global(html[data-theme="dark"]) .saved { color: #8ee6a0; }
