@@ -61,6 +61,16 @@ export async function publicPanels(store: AdoptionStore, now = new Date()) {
   return taken
 }
 
+/**
+ * What the giver's diploma shows (#200). Only for paid adoptions, and only to someone who has the
+ * reference, which Vipps sends back to the giver's browser. The name is the giver's own, so it is shown
+ * on the diploma even when it is kept off the car or waits for review.
+ */
+export function diplomaFor(adoption: Adoption) {
+  if (adoption.status !== 'paid') return null
+  return { name: adoption.displayName || '', cells: adoption.panels, amount: adoption.amount, paidAt: adoption.paidAt || null }
+}
+
 /** Asks Vipps about one adoption and records the answer. Captures authorized payments. */
 export async function syncAdoption(store: AdoptionStore, vipps: Vipps, adoption: Adoption, now = new Date()) {
   if (final.includes(adoption.status)) return adoption

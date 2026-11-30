@@ -329,6 +329,25 @@
     border-left-color: #2db036;
 }
 
+.diplomaLink {
+    display: inline-block;
+    padding: 0.6rem 1.1rem;
+    border-radius: 0.4rem;
+    color: #ffffff;
+    background: #152242;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.diplomaLink:hover {
+    background: #22346a;
+}
+
+.diplomaLink:focus-visible {
+    outline: 3px solid #ff1053;
+    outline-offset: 3px;
+}
+
 .resultTitle {
     font-size: 1.6rem;
     font-weight: 600;

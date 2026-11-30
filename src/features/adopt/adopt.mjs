@@ -184,3 +184,15 @@ export function pickNearby(count, chosen = [], taken = new Set(), random = Math.
     }
     return best.group;
 }
+
+// Where on Lumholtz a group of cells sits, for the diploma (#200): the area most of the cells are in.
+// The car is drawn with the rear at the top, so A–D are the rear deck and S and T the nose.
+const AREAS = { A: 'rear', B: 'rear', C: 'rear', D: 'rear', E: 'middle', F: 'middle', G: 'cockpit', H: 'cockpit', J: 'cockpit', K: 'cockpit', M: 'cockpit', N: 'cockpit', S: 'front', T: 'front' };
+export function cellArea(ids) {
+    const counts = {};
+    for (const id of ids ?? []) {
+        const area = AREAS[panelById.get(id)?.module];
+        if (area) counts[area] = (counts[area] ?? 0) + 1;
+    }
+    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'middle';
+}
