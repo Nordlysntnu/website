@@ -13,7 +13,7 @@ const socials = [
     ['Facebook', 'https://www.facebook.com/nordlysntnu', Facebook],
 ];
 
-const pages = [['About', '/about'], ['Team', '/team'], ['Partners', '/partners'], ['Blog', '/blog'], ['Adopt a panel', '/adopt'], ['Join us', '/join']];
+const pages = [['About', '/about'], ['Team', '/team'], ['Partners', '/partners'], ['Blog', '/blog'], ['Adopt a cell', '/adopt'], ['Join us', '/join']];
 
 export default function Footer() {
     const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
