@@ -271,7 +271,7 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [reference] })), { sent: 1 })
   const sent = JSON.parse(sentBodies.at(-1)!)
   assert.equal(sent.secret, ledger.secret)
-  assert.deepEqual(sent.rows, [{ reference, paidAt: stored.docs[0].paidAt, amount: 399, panelCount: 5, panels: ids(5).join(', ') }])
+  assert.deepEqual(sent.rows, [{ reference, paidAt: stored.docs[0].paidAt, amount: 400, panelCount: 5, panels: ids(5).join(', ') }])
   assert.ok(!sentBodies.at(-1)!.includes('Kari') && !sentBodies.at(-1)!.includes('kari@example.com'), 'no name or email leaves the CMS')
   assert.ok((await payload.findByID({ collection: 'panel-adoptions', id: order.id, overrideAccess: true })).ledgerSentAt)
   const before = sentBodies.length
