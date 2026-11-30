@@ -1,0 +1,68 @@
+import { useEffect, useState } from 'react';
+import Head from 'next/head';
+import Link from 'next/link';
+import { useRouter } from 'next/router';
+import Diploma from '@features/adopt/Diploma';
+import { loadDiploma } from '@features/adopt/api';
+import { TEXT } from '@features/adopt/text.mjs';
+import useAdoptLanguage from '@features/adopt/useAdoptLanguage';
+import styles from '@features/adopt/styles/DiplomaPage.module.css';
+
+// The giver's diploma (#200): /adopt/diploma?reference=… from the thank-you box after paying.
+// "Download as PDF" opens the print window, where the browser saves it as a PDF; the page prints as
+// two A4 landscape sheets without the buttons. Kept out of search engines.
+export default function DiplomaPage() {
+    const router = useRouter();
+    const [language, setLanguage] = useAdoptLanguage();
+    const text = TEXT[language];
+    const t = text.diploma;
+    const other = language === 'nb' ? 'en' : 'nb';
+    const [state, setState] = useState({ status: 'loading' });
+
+    useEffect(() => {
+        if (!router.isReady) return;
+        const reference = router.query.reference;
+        if (typeof reference !== 'string') {
+            setState({ status: 'missing' });
+            return;
+        }
+        let stopped = false;
+        loadDiploma(reference)
+            .then(data => { if (!stopped) setState({ status: 'ready', data }); })
+            .catch(() => { if (!stopped) setState({ status: 'missing' }); });
+        return () => { stopped = true; };
+    }, [router.isReady, router.query.reference]);
+
+    const ready = state.status === 'ready';
+    // The browser suggests the page title as the file name when saving as PDF.
+    const title = ready ? `${t.title.split(' · ')[0]} – ${state.data.name} · Nordlys` : t.title;
+
+    return (
+        <>
+            <Head>
+                <title>{title}</title>
+                <link rel="icon" href="/favicon.ico" />
+                <meta name="robots" content="noindex, nofollow" />
+                {/* A4 landscape without margins; the local test banner (only on a laptop) is left out of the print. */}
+                <style dangerouslySetInnerHTML={{ __html: '@page { size: A4 landscape; margin: 0; } @media print { #__next > aside { display: none !important; } }' }} />
+            </Head>
+            <main className={styles.page}>
+                <div className={styles.toolbar}>
+                    <Link href="/adopt" className={styles.back}>← {t.back}</Link>
+                    {ready && (
+                        <div className={styles.actions}>
+                            <button type="button" className={styles.download} onClick={() => window.print()}>{t.download}</button>
+                            <p className={styles.hint}>{t.downloadHint}</p>
+                        </div>
+                    )}
+                    <button type="button" className={styles.language} lang={other} aria-label={text.page.switchLabel} onClick={() => setLanguage(other)}>
+                        {text.page.switchTo}
+                    </button>
+                </div>
+                {state.status === 'loading' && <p className={styles.message} role="status">{t.loading}</p>}
+                {state.status === 'missing' && <p className={styles.message} role="status">{t.missing}</p>}
+                {ready && <Diploma data={state.data} text={text} />}
+            </main>
+        </>
+    );
+}

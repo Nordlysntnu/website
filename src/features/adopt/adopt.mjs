@@ -124,6 +124,7 @@ for (const [letter, left, top, rows, columns, turned = false] of MODULES) {
 }
 
 const panelIds = new Set(PANELS.map(panel => panel.id));
+const panelById = new Map(PANELS.map(panel => [panel.id, panel]));
 export const isPanelId = id => typeof id === 'string' && panelIds.has(id);
 
 // Checks a list of panel ids from a buyer: known ids, no repeats, within the limit.
@@ -133,4 +134,16 @@ export function validPanelSelection(ids) {
     if (new Set(ids).size !== ids.length) return 'A cell was chosen twice.';
     if (!ids.every(isPanelId)) return 'Unknown cell.';
     return null;
+}
+
+// Where on Lumholtz a group of cells sits, for the diploma (#200): the area most of the cells are in.
+// The car is drawn with the rear at the top, so A–D are the rear deck and S and T the nose.
+const AREAS = { A: 'rear', B: 'rear', C: 'rear', D: 'rear', E: 'middle', F: 'middle', G: 'cockpit', H: 'cockpit', J: 'cockpit', K: 'cockpit', M: 'cockpit', N: 'cockpit', S: 'front', T: 'front' };
+export function cellArea(ids) {
+    const counts = {};
+    for (const id of ids ?? []) {
+        const area = AREAS[panelById.get(id)?.module];
+        if (area) counts[area] = (counts[area] ?? 0) + 1;
+    }
+    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'middle';
 }
