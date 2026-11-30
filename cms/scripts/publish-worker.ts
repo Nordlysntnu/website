@@ -9,6 +9,7 @@ import { prepareStorage, activeRelease } from '../src/publishing/releases.mjs'
 import { recoverInterruptedJobs, reconcilePublication } from '../src/publishing/worker'
 import { websiteQueue } from '../src/publishing/queue'
 import { publishDuePosts } from '../src/lib/schedule'
+import { sendLedgerRows } from '../src/lib/adoption-ledger'
 
 if(existsSync('.env.local'))process.loadEnvFile('.env.local')
 process.env.NORDLYS_PUBLISH_WORKER='true'
@@ -20,6 +21,7 @@ await mkdir(storage,{recursive:true,mode:0o700})
 const releaseLock=await lockfile.lock(storage,{realpath:true,stale:60000,update:15000,retries:0})
 let payload: Awaited<ReturnType<typeof getPayload>> | undefined
 let stopping=false
+let nextLedgerAttempt=0
 process.on('SIGINT',()=>{stopping=true})
 process.on('SIGTERM',()=>{stopping=true})
 try{
@@ -31,6 +33,13 @@ try{
     try{
       // Scheduled articles first, so their website update is part of this round.
       await publishDuePosts(payload).catch(error=>payload!.logger.error({err:error,msg:'Scheduled publishing check failed.'}))
+      // Paid adoptions go to the finance sheet (#182). After a failure, wait five minutes before trying again.
+      if(Date.now()>=nextLedgerAttempt){
+        await sendLedgerRows(payload).then(()=>{nextLedgerAttempt=0},error=>{
+          nextLedgerAttempt=Date.now()+5*60_000
+          payload!.logger.error({err:error,msg:'Sending adoptions to the finance sheet failed; trying again in five minutes.'})
+        })
+      }
       const desired=await reconcilePublication(payload,config)
       await payload.jobs.run({queue:websiteQueue,limit:1,overrideAccess:true})
       if(process.argv.includes('--once') && (await activeRelease(config))?.manifest.hash!==desired) process.exitCode=1
