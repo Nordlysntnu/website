@@ -4,11 +4,11 @@ import { BODY_POINTS, BUNDLES, CANOPY, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANE
 import { DIRECTIONS, neighbour } from '../src/features/adopt/keyboard.mjs';
 
 test('one panel costs 100 kr and bundles give the cheapest combination', () => {
-  assert.deepEqual(BUNDLES.map(bundle => [bundle.panels, bundle.price]), [[1, 100], [5, 399], [10, 699]]);
-  const expected = { 1: 100, 4: 400, 5: 399, 6: 499, 10: 699, 12: 899, 15: 1098, 20: 1398, 50: 3495 };
+  assert.deepEqual(BUNDLES.map(bundle => [bundle.panels, bundle.price]), [[1, 100], [5, 400], [10, 700]]);
+  const expected = { 1: 100, 4: 400, 5: 400, 6: 500, 10: 700, 12: 900, 15: 1100, 20: 1400, 50: 3500 };
   for (const [count, total] of Object.entries(expected)) assert.equal(priceFor(Number(count)).total, total, count);
   assert.deepEqual(priceFor(12).parts.map(part => [part.panels, part.times]), [[10, 1], [1, 2]]);
-  assert.equal(priceFor(10).saved, 301);
+  assert.equal(priceFor(10).saved, 300);
   assert.equal(priceFor(0).total, 0);
   for (let count = 1; count <= MAX_PANELS_PER_ORDER; count++) {
     assert.ok(priceFor(count).total <= count * 100, 'never more than single panels');
