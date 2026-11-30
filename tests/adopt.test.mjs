@@ -30,14 +30,22 @@ function insideBody([x, y]) {
 
 const corners = panel => [[panel.x, panel.y], [panel.x + panel.w, panel.y], [panel.x, panel.y + panel.h], [panel.x + panel.w, panel.y + panel.h]];
 
-test('the car has the 350 cells of the solar array drawing, in 18 modules', () => {
+test('the car has the 342 cells of the solar array drawing, in 14 modules', () => {
   const cells = Object.fromEntries(MODULE_FRAMES.map(module => [module.id, PANELS.filter(panel => panel.module === module.id).length]));
   assert.deepEqual(cells, {
-    A: 48, B: 48, C: 48, D: 48, E: 36, F: 36, G: 5, H: 5, J: 24, K: 10, L: 12, M: 6, N: 6, P: 1, Q: 1, R: 3, S: 10, T: 3,
+    A: 48, B: 48, C: 48, D: 48, E: 36, F: 36, G: 5, H: 5, J: 24, K: 18, M: 6, N: 6, S: 9, T: 5,
   });
-  assert.equal(PANELS.length, 350);
+  assert.equal(PANELS.length, 342);
   assert.equal(new Set(PANELS.map(panel => panel.id)).size, PANELS.length);
-  for (const panel of PANELS) assert.match(panel.id, /^[A-HJ-NP-T]\d{1,2}$/);
+  for (const panel of PANELS) assert.match(panel.id, /^[A-HJKMNST]\d{1,2}$/);
+});
+
+test('panels adopted before the layout changed still exist, in the middle of the front row', () => {
+  const front = PANELS.filter(panel => panel.module === 'T');
+  assert.deepEqual(front.map(panel => panel.id), ['T1', 'T2', 'T3', 'T4', 'T5']);
+  const t3 = front[2];
+  assert.ok(Math.abs(t3.x + t3.w / 2 - CANOPY.cx) < 1, 'T3 is on the centre line');
+  assert.equal(Math.max(...PANELS.map(panel => panel.y)), t3.y, 'the T row is the one nearest the nose');
 });
 
 test('every panel sits on the body, off the canopy and apart from the others', () => {
