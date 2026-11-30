@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BODY_POINTS, BUNDLES, CANOPY, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cleanEmail, cleanName, priceFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
+import { BODY_POINTS, BUNDLES, CANOPY, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cleanEmail, giversFrom, tierFor, cleanName, priceFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
 import { DIRECTIONS, neighbour } from '../src/features/adopt/keyboard.mjs';
 
 test('one panel costs 100 kr and bundles give the cheapest combination', () => {
@@ -79,6 +79,19 @@ test('the arrow keys reach every panel, with the car upright and on its side', (
   assert.equal(neighbour(a1, 'ArrowRight', true).id, 'A2');
   assert.equal(neighbour(a1, 'ArrowDown', true).id, 'A5');
   assert.equal(neighbour(a1, 'ArrowRight', false).id, 'A5', 'on its side the rows run left to right');
+});
+
+test('bundles have names, and the thank-you list groups approved names by gift', () => {
+  assert.deepEqual([1, 4, 5, 9, 10, 23].map(tierFor), [1, 1, 5, 5, 10, 10]);
+  const taken = [
+    { id: 'T3', name: 'Can Arif Oraz', held: false },
+    ...['A1', 'A2', 'A3', 'A4', 'A5'].map(id => ({ id, name: 'Kari', held: false })),
+    { id: 'B1', name: null, held: false },
+    { id: 'B2', name: null, held: true },
+  ];
+  assert.deepEqual(giversFrom(taken), { adopted: 7, givers: [{ name: 'Kari', cells: 5 }, { name: 'Can Arif Oraz', cells: 1 }], unnamed: 1 },
+    'held cells are not counted, names waiting for review are only counted');
+  assert.deepEqual(giversFrom([]), { adopted: 0, givers: [], unnamed: 0 });
 });
 
 test('panel choices and names from buyers are checked', () => {
