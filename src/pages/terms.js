@@ -10,7 +10,7 @@ import styles from '@features/legal/styles/Terms.module.css';
 // Terms for "Adopt a solar panel". Adopting is a gift to Nordlys, and the name on the panel is a thank-you.
 // The sections cover the points Vipps MobilePay asks for (parties, payment, delivery, withdrawal,
 // returns, complaints, disputes) and end with a short privacy note. The Board approves changes to this text.
-const UPDATED = '20 November 2026';
+const UPDATED = '30 November 2026';
 const { contact } = ORGANIZATION;
 const email = <a href={`mailto:${ORGANIZATION.adoptEmail}`}>{ORGANIZATION.adoptEmail}</a>;
 const kr = value => `${value.toLocaleString('nb-NO')} kr`;
@@ -54,7 +54,7 @@ export default function Terms() {
                             </p>
                             <p>
                                 As a thank-you, the panels you choose are marked as adopted on the page, with your name if you
-                                add one. You do not buy the solar cell or any part of the car, and you get nothing else in return.
+                                choose to show it. You do not buy the solar cell or any part of the car, and you get nothing else in return.
                                 The panels stay marked for as long as the car is shown on the page.
                             </p>
                             <p>
@@ -122,7 +122,7 @@ export default function Terms() {
                             <p>{ORGANIZATION.name} is responsible for the personal data in an adoption. We store:</p>
                             <ul>
                                 <li>the panels you adopted, the amount and when you paid;</li>
-                                <li>the name you chose to show, if any. It is public on the adopt page;</li>
+                                <li>your name, which we need for our accounts. It is public on the adopt page only if you choose to show it;</li>
                                 <li>your email, if you gave it. It is never shown on the page;</li>
                                 <li>the payment reference and payment status from Vipps;</li>
                                 <li>a scrambled form of your IP address, only used to stop one person from holding too many panels at once.</li>
@@ -130,12 +130,14 @@ export default function Terms() {
                             <p>
                                 Vipps does not give us your phone number, address, card or bank details. We use the data to show your
                                 panels, keep our accounts, answer you, and, if you gave your email, to thank you and send you news about
-                                the car. We do not sell or share the data. Vipps MobilePay handles the payment under its own terms.
+                                the car. Your name, your email if you gave it, the amount and the panels are also listed in our accounts,
+                                which only the people who keep them can see. We do not sell or share the data. Vipps MobilePay handles
+                                the payment under its own terms.
                             </p>
                             <p>
-                                Payment records are kept as long as the accounting rules require. You can ask us at {email} at any time
-                                to see, correct or delete your name and email. If you think we handle your data wrongly, you can
-                                complain to Datatilsynet.
+                                Payment records, with your name, are kept as long as the accounting rules require. You can ask us at {email}
+                                at any time to see or correct your data, to take your name off the page or to delete your email. If you
+                                think we handle your data wrongly, you can complain to Datatilsynet.
                             </p>
                         </section>
                     </article>
