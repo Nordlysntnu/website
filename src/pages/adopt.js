@@ -58,6 +58,26 @@ export default function Adopt() {
                 <Content dark={false}>
                     <AdoptPicker text={text} />
                 </Content>
+                {/* What the gift goes to (#202), after Chalmers Solar Team's adopt page. */}
+                <Content dark={true}>
+                    <section className={styles.support} aria-labelledby="adopt-support">
+                        <div className={styles.intro}>
+                            <h2 id="adopt-support" className={styles.title}>{text.page.support.heading}</h2>
+                            <p className={styles.lead}>{text.page.support.lead}</p>
+                        </div>
+                        <ul className={styles.supportList}>
+                            {text.page.support.items.map(([title, body]) => (
+                                <li key={title} className={styles.step}>
+                                    <div>
+                                        <h3 className={styles.stepTitle}>{title}</h3>
+                                        <p className={styles.stepText}>{body}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                        <p className={styles.symbolic}>{text.page.support.symbolic}</p>
+                    </section>
+                </Content>
             </Layout>
         </>
     );
