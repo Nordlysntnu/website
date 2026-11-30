@@ -2,9 +2,10 @@
 // Requests are "simple" (GET, or POST with text/plain) so browsers send them without a preflight.
 const local = process.env.NEXT_PUBLIC_LOCAL_PREVIEW === 'true';
 
-// The CMS part (adopted panels and Vipps) is not live yet, see #139. While this is true the page
-// is a preview: it does not call the CMS, every panel is free, and the pay button only explains that.
-export const PREVIEW = true;
+// Live (#176): the page asks the CMS. While the CMS has no Vipps keys (VIPPS_ENV empty) it answers
+// open: false and the page says "Adoption opens soon". Set this back to true to show the old preview
+// again: then the page does not call the CMS, has a Preview banner and is hidden from search engines.
+export const PREVIEW = false;
 export const CMS_URL = local ? 'http://127.0.0.1:3010' : 'https://cms.nordlysntnu.no';
 
 async function call(path, options) {

@@ -219,7 +219,28 @@
     line-height: 1.5;
 }
 
-/* Vipps orange; swap for the official Vipps button before launch. */
+/* Vipps' own button (web component). Brand rules: no hover effects, border or resizing below other buttons. */
+.vippsOfficial {
+    width: 100%;
+    margin-top: 0.75rem;
+}
+
+.vippsOfficial vipps-mobilepay-button {
+    display: block;
+    width: 100%;
+}
+
+.payState {
+    margin: 0.75rem 0 0;
+    padding: 0.8rem 1rem;
+    border-radius: 0.4rem;
+    background: #f1f3f7;
+    color: #4a5368;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+/* Fallback when Vipps' button script cannot load (blocked or offline). */
 .vipps {
     width: 100%;
     min-height: 52px;
