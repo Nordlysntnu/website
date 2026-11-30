@@ -257,5 +257,35 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   assert.equal(response.status, 404)
   response = await call('/api/adopt/webhook', { method: 'POST', body: '{}' })
   assert.equal(response.status, 404, 'the webhook is off in mock mode')
+
+  // The finance sheet (#182) gets the payment once, without the buyer's name or email.
+  const { sendLedgerRows } = await import('../src/lib/adoption-ledger')
+  const ledger = { url: 'https://script.google.com/macros/s/test-deployment/exec', secret: 'x'.repeat(32) }
+  const sentBodies: string[] = []
+  const sheet = (answer: unknown, status = 200) => (async (_url: string, init: RequestInit) => {
+    sentBodies.push(String(init.body))
+    return new Response(JSON.stringify(answer), { status })
+  }) as typeof fetch
+  await assert.rejects(sendLedgerRows(payload, ledger, sheet({ ok: false, error: 'Forbidden' })), /Forbidden/)
+  assert.equal((await payload.findByID({ collection: 'panel-adoptions', id: order.id, overrideAccess: true })).ledgerSentAt ?? null, null, 'a refused send is tried again')
+  assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [reference] })), { sent: 1 })
+  const sent = JSON.parse(sentBodies.at(-1)!)
+  assert.equal(sent.secret, ledger.secret)
+  assert.deepEqual(sent.rows, [{ reference, paidAt: stored.docs[0].paidAt, amount: 400, panelCount: 5, panels: ids(5).join(', ') }])
+  assert.ok(!sentBodies.at(-1)!.includes('Kari') && !sentBodies.at(-1)!.includes('kari@example.com'), 'no name or email leaves the CMS')
+  assert.ok((await payload.findByID({ collection: 'panel-adoptions', id: order.id, overrideAccess: true })).ledgerSentAt)
+  const before = sentBodies.length
+  assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [] })), { sent: 0 })
+  assert.equal(sentBodies.length, before, 'nothing is sent again once the sheet has it')
   await payload.destroy?.()
+})
+
+test('the finance sheet settings are both set or both empty, and point at an Apps Script web app', async () => {
+  const { ledgerConfig } = await import('../src/lib/adoption-ledger')
+  const url = 'https://script.google.com/macros/s/AKfycbx-abc_123/exec'
+  assert.equal(ledgerConfig({}), null)
+  assert.deepEqual(ledgerConfig({ ADOPT_LEDGER_URL: url, ADOPT_LEDGER_SECRET: 's'.repeat(24) }), { url, secret: 's'.repeat(24) })
+  assert.throws(() => ledgerConfig({ ADOPT_LEDGER_URL: url }), /both/)
+  assert.throws(() => ledgerConfig({ ADOPT_LEDGER_URL: 'https://evil.example/exec', ADOPT_LEDGER_SECRET: 's'.repeat(24) }), /Apps Script/)
+  assert.throws(() => ledgerConfig({ ADOPT_LEDGER_URL: url, ADOPT_LEDGER_SECRET: 'short' }), /24/)
 })

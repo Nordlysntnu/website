@@ -52,6 +52,9 @@ export const PanelAdoptions: CollectionConfig = {
     { name: 'expiresAt', type: 'date', required: true, index: true, access: serverOnly,
       admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'The panels are held until this time while the buyer pays.' } },
     { name: 'paidAt', type: 'date', access: serverOnly, admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+    // Set when the finance sheet confirmed this payment (#182). Empty paid adoptions are sent again.
+    { name: 'ledgerSentAt', label: 'Sent to finance', type: 'date', access: serverOnly,
+      admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'When this payment was added to the finance sheet. Bookkeeping uses the Vipps settlement report.' } },
     // Hashed IP address, used to limit how many panels one person can hold at a time.
     { name: 'client', type: 'text', index: true, access: { read: () => false, ...serverOnly }, admin: { hidden: true } },
   ],
