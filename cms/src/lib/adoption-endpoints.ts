@@ -1,6 +1,6 @@
 import type { Endpoint, PayloadRequest, Where } from 'payload'
 import {
-  AdoptError, clientKey, publicPanels, settleStale, startCheckout, syncAdoption,
+  AdoptError, clientKey, diplomaFor, publicPanels, settleStale, startCheckout, syncAdoption,
   type Adoption, type AdoptionStore,
 } from './adoptions'
 import { mockVipps, verifyWebhook, vippsClient, vippsConfig, type Vipps, type VippsConfig } from './vipps'
@@ -111,6 +111,18 @@ export const adoptionEndpoints: Endpoint[] = [
       try { body = JSON.parse(text) } catch { throw new AdoptError('Invalid request.', 400) }
       const result = await startCheckout({ store: payloadStore(req), vipps: active.vipps, body, client, websiteURL: websiteURL() })
       return reply(req, result, 201)
+    } catch (error) { return failure(req, error) }
+  } },
+
+  // The giver's diploma (#200): name, cells, amount and date of a paid adoption.
+  { path: '/adopt/diploma', method: 'get', handler: async (req) => {
+    try {
+      const reference = new URL(req.url!).searchParams.get('reference') || ''
+      if (!/^nordlys-adopt-[0-9a-f]{20}$/.test(reference)) throw new AdoptError('Unknown payment.', 404)
+      const adoption = await payloadStore(req).byReference(reference)
+      const diploma = adoption && diplomaFor(adoption)
+      if (!diploma) throw new AdoptError('Unknown payment.', 404)
+      return reply(req, diploma)
     } catch (error) { return failure(req, error) }
   } },
 

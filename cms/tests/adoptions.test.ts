@@ -5,7 +5,7 @@ import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { getPayload, handleEndpoints } from 'payload'
 import { PANELS, priceFor } from '../../src/features/adopt/adopt.mjs'
-import { AdoptError, publicPanels, startCheckout, syncAdoption, type Adoption, type AdoptionStore, type NewAdoption } from '../src/lib/adoptions'
+import { AdoptError, diplomaFor, publicPanels, startCheckout, syncAdoption, type Adoption, type AdoptionStore, type NewAdoption } from '../src/lib/adoptions'
 import { mockVipps, verifyWebhook, vippsClient, vippsConfig, type PaymentInfo, type Vipps } from '../src/lib/vipps'
 import { nameFlags } from '../src/lib/name-review'
 
@@ -129,7 +129,9 @@ test('checkout holds the panels, sets the price on the server and captures after
   await assert.rejects(checkout(store, vipps, { panels: [ids(10)[3]], name: 'Kari' }, 'client-b'), (error: AdoptError) => error.status === 409)
 
   vipps.state = 'AUTHORIZED'
+  assert.equal(diplomaFor(rows[0]), null, 'no diploma before the payment is done')
   const paid = await syncAdoption(store, vipps, rows[0])
+  assert.deepEqual(diplomaFor(paid), { name: 'Ola Nordmann', cells: ids(10), amount: 700, paidAt: paid.paidAt })
   assert.equal(paid.status, 'paid')
   assert.deepEqual(calls, ['create', 'get', 'capture'])
   taken = await publicPanels(store)
@@ -257,6 +259,15 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   assert.equal(stored.docs[0].amount, 400)
   assert.equal(stored.docs[0].status, 'paid')
   assert.equal(stored.docs[0].email, 'kari@example.com')
+
+  // The diploma (#200) answers for a paid adoption, and only with what the diploma shows.
+  response = await call('/api/adopt/diploma?reference=' + reference)
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), { name: 'Kari', cells: ids(5), amount: 400, paidAt: stored.docs[0].paidAt })
+  response = await call('/api/adopt/diploma?reference=nordlys-adopt-' + '0'.repeat(20))
+  assert.equal(response.status, 404, 'an unknown reference has no diploma')
+  response = await call('/api/adopt/diploma?reference=x')
+  assert.equal(response.status, 404)
 
   response = await call('/api/panel-adoptions')
   assert.notEqual(response.status, 200, 'anonymous visitors cannot list adoptions')
