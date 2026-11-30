@@ -14,13 +14,15 @@
  */
 
 const SHEET_NAME = 'Adopsjoner';
-const HEADERS = ['Betalt', 'Vipps-referanse', 'Beløp (kr)', 'Antall paneler', 'Paneler', 'Ført', 'Notater'];
+// Columns are found by their header, so they can be moved but not renamed. A header added in a later
+// version (Navn and E-post came with #195) is added to the right of the existing columns.
+const HEADERS = ['Betalt', 'Vipps-referanse', 'Navn', 'E-post', 'Beløp (kr)', 'Antall paneler', 'Paneler', 'Ført', 'Notater'];
 const TIME_ZONE = 'Europe/Oslo';
 
 // Run this once from the editor. It is the first function, so the Run button picks it by default.
 // It creates the "Adopsjoner" tab and asks for permission to send email.
 function setup() {
-  const sheet = getSheet();
+  const sheet = getSheet().sheet;
   sheet.activate();
   const email = PropertiesService.getScriptProperties().getProperty('EMAIL');
   if (!PropertiesService.getScriptProperties().getProperty('SECRET')) {
@@ -46,18 +48,31 @@ function doPost(e) {
   const received = [];
   const added = [];
   try {
-    const sheet = getSheet();
+    const { sheet, column } = getSheet();
     const last = sheet.getLastRow();
-    const known = new Set(last > 1 ? sheet.getRange(2, 2, last - 1, 1).getValues().map(row => String(row[0])) : []);
+    const known = new Set(last > 1 ? sheet.getRange(2, column('Vipps-referanse'), last - 1, 1).getValues().map(row => String(row[0])) : []);
     body.rows.forEach(row => {
       const reference = clean(row.reference);
       if (!/^nordlys-adopt-[0-9a-f]{20}$/.test(reference)) return;
       received.push(reference);
       if (known.has(reference)) return;
       const paid = new Date(row.paidAt);
-      sheet.appendRow([isNaN(paid) ? '' : paid, reference, Number(row.amount) || 0, Number(row.panelCount) || 0, clean(row.panels), '', '']);
+      const entry = {
+        reference: reference, paid: paid, name: clean(row.name), email: clean(row.email),
+        amount: Number(row.amount) || 0, count: Number(row.panelCount) || 0, panels: clean(row.panels),
+      };
+      const values = new Array(sheet.getLastColumn()).fill('');
+      values[column('Betalt') - 1] = isNaN(paid) ? '' : paid;
+      values[column('Vipps-referanse') - 1] = reference;
+      values[column('Navn') - 1] = entry.name;
+      values[column('E-post') - 1] = entry.email;
+      values[column('Beløp (kr)') - 1] = entry.amount;
+      values[column('Antall paneler') - 1] = entry.count;
+      values[column('Paneler') - 1] = entry.panels;
+      sheet.appendRow(values);
+      sheet.getRange(sheet.getLastRow(), column('Betalt')).setNumberFormat('dd.mm.yyyy hh:mm');
       known.add(reference);
-      added.push({ reference: reference, paid: paid, amount: Number(row.amount) || 0, count: Number(row.panelCount) || 0, panels: clean(row.panels) });
+      added.push(entry);
     });
   } finally {
     lock.releaseLock();
@@ -67,7 +82,7 @@ function doPost(e) {
   if (added.length && email) {
     const total = added.reduce((sum, row) => sum + row.amount, 0);
     const lines = added.map(row => [
-      Utilities.formatDate(row.paid, TIME_ZONE, 'dd.MM.yyyy HH:mm'), row.amount + ' kr',
+      Utilities.formatDate(row.paid, TIME_ZONE, 'dd.MM.yyyy HH:mm'), row.name || '(uten navn)', row.amount + ' kr',
       row.count + ' panel' + (row.count === 1 ? '' : 'er') + ' (' + row.panels + ')', row.reference,
     ].join('  ·  '));
     MailApp.sendEmail({
@@ -81,6 +96,7 @@ function doPost(e) {
   return reply({ ok: true, received: received });
 }
 
+// The tab, and a lookup from header to column number (1-based). Adds headers that are missing.
 function getSheet() {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = spreadsheet.getSheetByName(SHEET_NAME) || spreadsheet.insertSheet(SHEET_NAME);
@@ -88,9 +104,13 @@ function getSheet() {
     sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
-    sheet.getRange('A:A').setNumberFormat('dd.mm.yyyy hh:mm');
   }
-  return sheet;
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+  HEADERS.filter(header => headers.indexOf(header) < 0).forEach(header => {
+    headers.push(header);
+    sheet.getRange(1, headers.length).setValue(header).setFontWeight('bold');
+  });
+  return { sheet: sheet, column: header => headers.indexOf(header) + 1 };
 }
 
 // Trims and shortens a value, and stops text starting with = + - @ from running as a formula.

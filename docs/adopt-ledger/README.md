@@ -2,7 +2,7 @@
 
 Every paid "Adopt a solar panel" gift (Vipps) becomes a row in a Google Sheet for the finance group, and the finance contact gets an email per payment (#182). [Code.gs](Code.gs) is the Apps Script that receives them from the CMS.
 
-The CMS sends: payment time, Vipps reference, amount, number of panels and panel ids. No names or email addresses. It keeps sending a payment until the sheet confirms it, and the sheet ignores a reference it already has, so nothing is lost or added twice.
+The CMS sends: payment time, Vipps reference, the giver's name, their email address if they gave one, amount, number of panels and panel ids. The name is required on the adopt page because the accounts need it (#195); whether it is shown on the car is the giver's choice. Share the sheet only with the people who do the bookkeeping. The CMS keeps sending a payment until the sheet confirms it, and the sheet ignores a reference it already has, so nothing is lost or added twice.
 
 Bookkeeping should still use the **settlement report** in the Vipps business portal (Rapporter): Vipps pays out one amount per settlement with its fee deducted, and the report shows which payments and fees it covers. Use this sheet to see each payment as it happens and to reconcile against the report. Refunds are made in the Vipps portal and appear in the settlement report, not here.
 
@@ -21,8 +21,8 @@ Bookkeeping should still use the **settlement report** in the Vipps business por
 
 ## Columns
 
-Betalt, Vipps-referanse, Beløp (kr), Antall paneler, Paneler, Ført, Notater. **Ført** and **Notater** are for the finance group. Add new columns to the right of them so the script keeps writing to the right places.
+Betalt, Vipps-referanse, Navn, E-post, Beløp (kr), Antall paneler, Paneler, Ført, Notater. **Ført** and **Notater** are for the finance group. The script finds the columns by their header, so you can move them and add your own, but do not rename them. A sheet made before #195 gets **Navn** and **E-post** added to the right the first time a payment comes in.
 
 ## Changing the script
 
-After editing, use **Deploy → Manage deployments → Edit → New version**. This keeps the same URL. A new deployment gets a new URL, which must then be changed in the CMS settings.
+Replace the code in the editor with the new [Code.gs](Code.gs) and save. Then use **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. This keeps the same URL. A new deployment gets a new URL, which must then be changed in the CMS settings.
