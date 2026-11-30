@@ -381,6 +381,10 @@ export interface PanelAdoption {
    */
   expiresAt: string;
   paidAt?: string | null;
+  /**
+   * When this payment was added to the finance sheet. Bookkeeping uses the Vipps settlement report.
+   */
+  ledgerSentAt?: string | null;
   client?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -704,6 +708,7 @@ export interface PanelAdoptionsSelect<T extends boolean = true> {
   vippsState?: T;
   expiresAt?: T;
   paidAt?: T;
+  ledgerSentAt?: T;
   client?: T;
   updatedAt?: T;
   createdAt?: T;
