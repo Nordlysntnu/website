@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import CarPanels from './CarPanels';
-import { BUNDLES, EMAIL_MAX, MAX_PANELS_PER_ORDER, NAME_MAX, PANELS, cleanEmail, priceFor } from './adopt.mjs';
+import { BUNDLES, EMAIL_MAX, MAX_PANELS_PER_ORDER, NAME_MAX, PANELS, cleanEmail, cleanName, priceFor } from './adopt.mjs';
 import { PREVIEW, checkStatus, loadPanels, startCheckout } from './api';
 import { TEXT } from './text.mjs';
 import styles from './styles/AdoptPicker.module.css';
@@ -47,6 +47,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
     const [service, setService] = useState('loading'); // loading | open | closed | offline | preview
     const [notice, setNotice] = useState(''); // key: previewNotice
     const [name, setName] = useState('');
+    const [showName, setShowName] = useState(true);
     const [email, setEmail] = useState('');
     const [sending, setSending] = useState(false);
     // Messages are kept as keys, so they follow the language switch.
@@ -128,6 +129,12 @@ export default function AdoptPicker({ text = TEXT.en }) {
     async function pay() {
         setError(null);
         setNotice('');
+        // The name is required for the accounts (#195); the CMS checks it too.
+        if (!cleanName(name)) {
+            setError({ key: 'missingName' });
+            document.getElementById('adopt-name')?.focus();
+            return;
+        }
         const buyerEmail = cleanEmail(email);
         if (buyerEmail === null) {
             setError({ key: 'badEmail' });
@@ -139,7 +146,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
         }
         setSending(true);
         try {
-            const { redirectUrl } = await startCheckout({ panels: selected, name, showName: true, email: buyerEmail });
+            const { redirectUrl } = await startCheckout({ panels: selected, name, showName, email: buyerEmail });
             window.location.assign(redirectUrl);
         } catch (problem) {
             setError({ key: 'request', status: problem.status });
@@ -235,11 +242,19 @@ export default function AdoptPicker({ text = TEXT.en }) {
                         type="text"
                         maxLength={NAME_MAX}
                         value={name}
-                        onChange={event => setName(event.target.value)}
+                        onChange={event => { setName(event.target.value); if (error?.key === 'missingName') setError(null); }}
                         placeholder={t.namePlaceholder}
                         autoComplete="name"
+                        required
+                        aria-invalid={error?.key === 'missingName' || undefined}
+                        aria-describedby="adopt-name-hint"
                     />
-                    <p className={styles.hint}>{t.nameHint}</p>
+                    <p id="adopt-name-hint" className={styles.hint}>{t.nameHint}</p>
+                    <label className={styles.check}>
+                        <input type="checkbox" checked={showName} onChange={event => setShowName(event.target.checked)} />
+                        <span>{t.showName}</span>
+                    </label>
+                    <p className={styles.hint}>{showName ? t.showNameHint : t.hideNameHint}</p>
 
                     <label className={styles.label} htmlFor="adopt-email">{t.emailLabel}</label>
                     <input
