@@ -11,7 +11,8 @@ export type Adoption = {
   panels: string[]
   panelCount: number
   amount: number // whole kroner
-  displayName?: string | null
+  displayName?: string | null // the giver, who paid
+  giftTo?: string | null // the recipient, when the giver bought the cells as a gift (#204)
   showName?: boolean | null
   nameReview?: NameReview
   nameFlags?: string | null
@@ -49,13 +50,16 @@ function exclusive<T>(task: () => Promise<T>): Promise<T> {
 const MAX_HELD_PER_CLIENT = MAX_PANELS_PER_ORDER
 const final: AdoptionStatus[] = ['paid', 'cancelled', 'failed']
 
+/** The name shown on the car and the thank-you list: the recipient's for a gift, otherwise the giver's. */
+export const shownName = (adoption: Pick<Adoption, 'displayName' | 'giftTo'>) => adoption.giftTo || adoption.displayName || null
+
 /** Taken panels for the website: a name only for paid adoptions whose name an administrator approved. */
 export async function publicPanels(store: AdoptionStore, now = new Date()) {
   const taken: { id: string; name: string | null; held: boolean }[] = []
   for (const adoption of await store.holding(now)) {
     const paid = adoption.status === 'paid'
     const approved = adoption.nameReview === 'approved' && adoption.showName !== false
-    const name = paid && approved && adoption.displayName ? adoption.displayName : null
+    const name = paid && approved ? shownName(adoption) : null
     for (const id of adoption.panels) taken.push({ id, name, held: !paid })
   }
   return taken
@@ -63,12 +67,14 @@ export async function publicPanels(store: AdoptionStore, now = new Date()) {
 
 /**
  * What the giver's diploma shows (#200). Only for paid adoptions, and only to someone who has the
- * reference, which Vipps sends back to the giver's browser. The name is the giver's own, so it is shown
- * on the diploma even when it is kept off the car or waits for review.
+ * reference, which Vipps sends back to the giver's browser. The names come from the giver, so they are
+ * shown on the diploma even when they are kept off the car or wait for review. A gift (#204) is made out
+ * to the recipient, with the giver in `from`.
  */
 export function diplomaFor(adoption: Adoption) {
   if (adoption.status !== 'paid') return null
-  return { name: adoption.displayName || '', cells: adoption.panels, amount: adoption.amount, paidAt: adoption.paidAt || null }
+  const diploma = { name: shownName(adoption) || '', cells: adoption.panels, amount: adoption.amount, paidAt: adoption.paidAt || null }
+  return adoption.giftTo ? { ...diploma, from: adoption.displayName || '' } : diploma
 }
 
 /** Asks Vipps about one adoption and records the answer. Captures authorized payments. */
@@ -127,6 +133,12 @@ export async function startCheckout(options: {
   const showName = body.showName !== false
   const email = cleanEmail(body.email)
   if (email === null) throw new AdoptError('Check the email address, or leave it empty.', 400)
+  // A gift (#204): the recipient's name goes on the diploma and, if shown, on the car. The giver's name
+  // stays in the accounts. The website only sends giftTo when the giver ticked "This is a gift".
+  const gift = body.giftTo !== undefined && body.giftTo !== null
+  const giftTo = gift ? cleanName(body.giftTo) : null
+  if (gift && !giftTo) throw new AdoptError('Write the name of the person the gift is for.', 400)
+  const shown = giftTo || name
 
   const adoption = await exclusive(async () => {
     await settleStale(store, vipps, now)
@@ -146,10 +158,11 @@ export async function startCheckout(options: {
       panelCount: chosen.length,
       amount: total,
       displayName: name,
+      giftTo,
       showName,
       // Every name to be shown waits for an administrator first. A name kept off the car needs no review.
       nameReview: showName ? 'pending' : 'none',
-      nameFlags: showName ? nameFlagText(name) : null,
+      nameFlags: showName ? nameFlagText(shown) : null,
       email: email || null,
       expiresAt: new Date(now.getTime() + HOLD_MINUTES * 60_000).toISOString(),
       client,

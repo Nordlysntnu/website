@@ -95,7 +95,8 @@ export const adoptionEndpoints: Endpoint[] = [
       const store = payloadStore(req)
       const active = vippsFor(req)
       if (active) await settleStale(store, active.vipps)
-      return reply(req, { open: Boolean(active), taken: await publicPanels(store) })
+      // gifts: this CMS stores a recipient (#204), so the website may offer "This is a gift".
+      return reply(req, { open: Boolean(active), gifts: true, taken: await publicPanels(store) })
     } catch (error) { return failure(req, error) }
   } },
 
@@ -114,7 +115,7 @@ export const adoptionEndpoints: Endpoint[] = [
     } catch (error) { return failure(req, error) }
   } },
 
-  // The giver's diploma (#200): name, cells, amount and date of a paid adoption.
+  // The giver's diploma (#200): name, cells, amount and date of a paid adoption, and the giver of a gift (#204).
   { path: '/adopt/diploma', method: 'get', handler: async (req) => {
     try {
       const reference = new URL(req.url!).searchParams.get('reference') || ''
@@ -136,7 +137,9 @@ export const adoptionEndpoints: Endpoint[] = [
       const active = vippsFor(req)
       if (active) adoption = await syncAdoption(store, active.vipps, adoption)
       const status = adoption.status === 'authorized' ? 'pending' : adoption.status
-      return reply(req, { status, panels: status === 'paid' ? adoption.panels : [] })
+      // The thank-you box names the recipient of a gift (#204). Only the giver's browser has the reference.
+      const giftTo = status === 'paid' && adoption.giftTo ? { giftTo: adoption.giftTo } : {}
+      return reply(req, { status, panels: status === 'paid' ? adoption.panels : [], ...giftTo })
     } catch (error) { return failure(req, error) }
   } },
 

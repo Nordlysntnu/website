@@ -175,6 +175,37 @@ test('names that look like a company, a link or a rude word are marked for the r
   assert.ok((await publicPanels(store)).filter(panel => panel.id === ids(1)[0]).every(panel => panel.name === null))
 })
 
+test('a gift shows the recipient on the car and the diploma, and keeps the giver in the accounts (#204)', async () => {
+  const { ledgerRow } = await import('../src/lib/adoption-ledger')
+  const { store, rows } = memoryStore()
+  const { vipps } = scriptedVipps('CREATED')
+  await checkout(store, vipps, { panels: ids(2), name: 'Kari Nordmann', giftTo: '  Ola\u0000  Bygg AS ', email: 'kari@example.com' })
+  assert.deepEqual([rows[0].displayName, rows[0].giftTo, rows[0].nameReview, rows[0].nameFlags], ['Kari Nordmann', 'Ola Bygg AS', 'pending', 'Company?'],
+    'the review and its flags are for the recipient, whose name is the one shown')
+
+  vipps.state = 'AUTHORIZED'
+  const paid = await syncAdoption(store, vipps, rows[0])
+  assert.deepEqual(diplomaFor(paid), { name: 'Ola Bygg AS', from: 'Kari Nordmann', cells: ids(2), amount: 200, paidAt: paid.paidAt })
+  assert.ok((await publicPanels(store)).every(panel => panel.name === null), 'the recipient waits for review too')
+  await store.update(rows[0].id, { giftTo: 'Ola Nordmann', nameReview: 'approved' })
+  assert.ok((await publicPanels(store)).every(panel => panel.name === 'Ola Nordmann'), 'the car shows the recipient')
+  const row = ledgerRow(rows[0])
+  assert.equal(row.name, 'Kari Nordmann', 'the finance sheet gets the giver who paid')
+  assert.ok(!JSON.stringify(row).includes('Ola'), 'and not the recipient')
+
+  // Without giftTo it is an ordinary adoption; a gift kept off the car has nothing to review.
+  await checkout(store, vipps, { panels: ids(1, 5), name: 'Kari' }, 'client-b')
+  assert.equal(rows[1].giftTo, null)
+  assert.equal(diplomaFor({ ...rows[1], status: 'paid' })!.name, 'Kari')
+  assert.ok(!('from' in diplomaFor({ ...rows[1], status: 'paid' })!))
+  await checkout(store, vipps, { panels: ids(1, 6), name: 'Kari', giftTo: 'Ola', showName: false }, 'client-c')
+  assert.deepEqual([rows[2].giftTo, rows[2].nameReview, rows[2].nameFlags], ['Ola', 'none', null])
+  for (const giftTo of ['', '  ', ' \u0000 ']) {
+    await assert.rejects(checkout(store, vipps, { panels: ids(1, 7), name: 'Kari', giftTo }, 'client-d'),
+      (error: AdoptError) => error.status === 400 && /gift is for/.test(error.message), JSON.stringify(giftTo))
+  }
+})
+
 test('cancelled, expired and failed payments free the panels again', async () => {
   const { store, rows } = memoryStore()
   const { vipps } = scriptedVipps('ABORTED')
@@ -229,7 +260,7 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   let response = await call('/api/adopt/panels')
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('access-control-allow-origin'), 'https://nordlysntnu.no')
-  assert.deepEqual(await response.json(), { open: true, taken: [] })
+  assert.deepEqual(await response.json(), { open: true, gifts: true, taken: [] })
   response = await call('/api/adopt/panels', {}, 'https://evil.example')
   assert.equal(response.headers.get('access-control-allow-origin'), null, 'other sites get no CORS access')
 
@@ -294,6 +325,26 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   const before = sentBodies.length
   assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [] })), { sent: 0 })
   assert.equal(sentBodies.length, before, 'nothing is sent again once the sheet has it')
+
+  // A gift (#204): stored with both names, the diploma and the thank-you box name the recipient, and the
+  // finance sheet gets the giver who paid.
+  response = await call('/api/adopt/checkout', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify({ panels: ids(1, 20), name: 'Kari', giftTo: 'Ola Nordmann', showName: true }) })
+  assert.equal(response.status, 201, await response.clone().text())
+  const gift = (await response.json()).reference
+  response = await call('/api/adopt/status?reference=' + gift)
+  assert.deepEqual(await response.json(), { status: 'paid', panels: ids(1, 20), giftTo: 'Ola Nordmann' })
+  const [giftOrder] = (await payload.find({ collection: 'panel-adoptions', overrideAccess: true, where: { reference: { equals: gift } } })).docs
+  assert.deepEqual([giftOrder.displayName, giftOrder.giftTo, giftOrder.nameReview], ['Kari', 'Ola Nordmann', 'pending'])
+  response = await call('/api/adopt/diploma?reference=' + gift)
+  assert.deepEqual(await response.json(), { name: 'Ola Nordmann', from: 'Kari', cells: ids(1, 20), amount: 100, paidAt: giftOrder.paidAt })
+  const flagged = await payload.update({ collection: 'panel-adoptions', id: giftOrder.id, data: { giftTo: 'www.ola.no' }, overrideAccess: true })
+  assert.equal(flagged.nameFlags, 'Link or contact details', 'the flags follow an edited recipient')
+  await payload.update({ collection: 'panel-adoptions', id: giftOrder.id, data: { giftTo: 'Ola Nordmann', nameReview: 'approved' }, overrideAccess: true })
+  ;({ taken } = await (await call('/api/adopt/panels')).json())
+  assert.equal(taken.find((panel: { id: string }) => panel.id === ids(1, 20)[0]).name, 'Ola Nordmann')
+  assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [gift] })), { sent: 1 })
+  assert.deepEqual(JSON.parse(sentBodies.at(-1)!).rows.map((row: { name: string }) => row.name), ['Kari'])
   await payload.destroy?.()
 })
 
