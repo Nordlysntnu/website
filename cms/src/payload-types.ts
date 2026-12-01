@@ -392,6 +392,10 @@ export interface PanelAdoption {
    * When this payment was added to the finance sheet. Bookkeeping uses the Vipps settlement report.
    */
   ledgerSentAt?: string | null;
+  /**
+   * When the giver was emailed the link to the diploma. Empty when the giver left no email, or paid before 1 Dec 2026 when these emails started.
+   */
+  diplomaSentAt?: string | null;
   client?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -717,6 +721,7 @@ export interface PanelAdoptionsSelect<T extends boolean = true> {
   expiresAt?: T;
   paidAt?: T;
   ledgerSentAt?: T;
+  diplomaSentAt?: T;
   client?: T;
   updatedAt?: T;
   createdAt?: T;
