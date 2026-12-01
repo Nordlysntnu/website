@@ -173,6 +173,14 @@
     font-size: 1.7cqw;
 }
 
+/* The project leader's name, written like a signature; it may reach a little past the line. */
+.signature {
+    font-size: 3cqw;
+    line-height: 1;
+    white-space: nowrap;
+    color: #152242;
+}
+
 .muted {
     color: #4a5368;
 }

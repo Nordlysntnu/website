@@ -1,7 +1,12 @@
+import { Great_Vibes } from 'next/font/google';
 import Logo from '@assets/symbols-and-logos/Logo.png';
+import { ORGANIZATION } from '@features/ui/organization';
 import { BODY_PATH, CANOPY, CAR, MODULE_FRAMES, PANELS, cellArea } from './adopt.mjs';
 import { TEXT } from './text.mjs';
 import styles from './styles/Diploma.module.css';
+
+// The project leader's name over the signature line (#206), in a script font so it reads like a signature.
+const signatureFont = Great_Vibes({ subsets: ['latin'], weight: '400' });
 
 // The giver's diploma (#200), after Miriam's design in Canva: two A4 landscape pages, a donor certificate
 // and a thank-you with the team photo and the car. Sizes are in container units (cqw), so the pages look
@@ -61,8 +66,9 @@ export default function Diploma({ data, text = TEXT.en }) {
                         : <p className={styles.amount}>{text.picker.kr(data.amount)}</p>}
                     <div className={styles.signatures}>
                         <div>
+                            <p className={`${styles.signature} ${signatureFont.className}`}>{ORGANIZATION.contact.name}</p>
                             <span className={styles.line} />
-                            <p>{t.teamLeader}</p>
+                            <p>{t.projectLeader}</p>
                             <p className={styles.muted}>{t.team}</p>
                         </div>
                         <div>
