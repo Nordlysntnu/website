@@ -48,6 +48,11 @@ export default function AdoptPicker({ text = TEXT.en }) {
     const [service, setService] = useState('loading'); // loading | open | closed | offline | preview
     const [notice, setNotice] = useState(''); // key: previewNotice
     const [name, setName] = useState('');
+    // A gift (#204): the recipient's name goes on the diploma and the car, the giver's stays in the accounts.
+    // Offered only when the CMS says it stores a recipient, so the page and the CMS can be updated apart.
+    const [gifts, setGifts] = useState(false);
+    const [gift, setGift] = useState(false);
+    const [giftTo, setGiftTo] = useState('');
     const [showName, setShowName] = useState(true);
     const [email, setEmail] = useState('');
     const [sending, setSending] = useState(false);
@@ -60,11 +65,13 @@ export default function AdoptPicker({ text = TEXT.en }) {
     const price = priceFor(selected.length);
     const deal = selected.length > 0 ? betterDeal(selected.length, price.total) : null;
     const free = PANELS.filter(panel => !taken.has(panel.id));
+    const isGift = gifts && gift;
 
     async function refresh() {
-        if (PREVIEW) { setService('preview'); return; }
+        if (PREVIEW) { setService('preview'); setGifts(true); return; }
         try {
             const data = await loadPanels();
+            setGifts(data.gifts === true);
             setTaken(new Map(data.taken.map(panel => [panel.id, panel])));
             setSelected(current => current.filter(id => !data.taken.some(panel => panel.id === id)));
             setService(data.open ? 'open' : 'closed');
@@ -86,7 +93,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
                 try {
                     const result = await checkStatus(reference);
                     if (result.status !== 'pending') {
-                        setPayment({ state: result.status, panels: result.panels, reference });
+                        setPayment({ state: result.status, panels: result.panels, giftTo: result.giftTo, reference });
                         refresh();
                         return;
                     }
@@ -129,6 +136,11 @@ export default function AdoptPicker({ text = TEXT.en }) {
             document.getElementById('adopt-name')?.focus();
             return;
         }
+        if (isGift && !cleanName(giftTo)) {
+            setError({ key: 'missingGiftTo' });
+            document.getElementById('adopt-gift-to')?.focus();
+            return;
+        }
         const buyerEmail = cleanEmail(email);
         if (buyerEmail === null) {
             setError({ key: 'badEmail' });
@@ -140,7 +152,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
         }
         setSending(true);
         try {
-            const { redirectUrl } = await startCheckout({ panels: selected, name, showName, email: buyerEmail });
+            const { redirectUrl } = await startCheckout({ panels: selected, name, showName, email: buyerEmail, giftTo: isGift ? giftTo : undefined });
             window.location.assign(redirectUrl);
         } catch (problem) {
             setError({ key: 'request', status: problem.status });
@@ -163,10 +175,10 @@ export default function AdoptPicker({ text = TEXT.en }) {
                     {payment.state === 'paid' && (
                         <>
                             <h3 className={styles.resultTitle}>{t.thanks}</h3>
-                            <p>{t.paid(payment.panels)}</p>
+                            <p>{payment.giftTo ? t.paidGift(payment.panels, payment.giftTo) : t.paid(payment.panels)}</p>
                             {/* The diploma page (#200); the reference only this browser knows opens it. */}
                             <Link className={styles.diplomaLink} href={{ pathname: '/adopt/diploma', query: { reference: payment.reference } }}>
-                                {t.diplomaLink}
+                                {payment.giftTo ? t.giftDiplomaLink : t.diplomaLink}
                             </Link>
                         </>
                     )}
@@ -234,6 +246,21 @@ export default function AdoptPicker({ text = TEXT.en }) {
                         </>
                     )}
 
+                    {gifts && (
+                        <>
+                            <label className={`${styles.check} ${styles.giftCheck}`}>
+                                <input
+                                    type="checkbox"
+                                    checked={gift}
+                                    onChange={event => { setGift(event.target.checked); if (error?.key === 'missingGiftTo') setError(null); }}
+                                    aria-describedby="adopt-gift-hint"
+                                />
+                                <span>{t.isGift}</span>
+                            </label>
+                            <p id="adopt-gift-hint" className={styles.hint}>{t.isGiftHint}</p>
+                        </>
+                    )}
+
                     <label className={styles.label} htmlFor="adopt-name">{t.nameLabel}</label>
                     <input
                         id="adopt-name"
@@ -248,12 +275,31 @@ export default function AdoptPicker({ text = TEXT.en }) {
                         aria-invalid={error?.key === 'missingName' || undefined}
                         aria-describedby="adopt-name-hint"
                     />
-                    <p id="adopt-name-hint" className={styles.hint}>{t.nameHint}</p>
+                    <p id="adopt-name-hint" className={styles.hint}>{isGift ? t.giverHint : t.nameHint}</p>
+                    {isGift && (
+                        <>
+                            <label className={styles.label} htmlFor="adopt-gift-to">{t.giftToLabel}</label>
+                            <input
+                                id="adopt-gift-to"
+                                className={styles.input}
+                                type="text"
+                                maxLength={NAME_MAX}
+                                value={giftTo}
+                                onChange={event => { setGiftTo(event.target.value); if (error?.key === 'missingGiftTo') setError(null); }}
+                                placeholder={t.giftToPlaceholder}
+                                autoComplete="off"
+                                required
+                                aria-invalid={error?.key === 'missingGiftTo' || undefined}
+                            />
+                        </>
+                    )}
                     <label className={styles.check}>
                         <input type="checkbox" checked={showName} onChange={event => setShowName(event.target.checked)} />
-                        <span>{t.showName}</span>
+                        <span>{isGift ? t.showGiftName : t.showName}</span>
                     </label>
-                    <p className={styles.hint}>{showName ? t.showNameHint : t.hideNameHint}</p>
+                    <p className={styles.hint}>
+                        {isGift ? (showName ? t.showGiftNameHint : t.hideGiftNameHint) : (showName ? t.showNameHint : t.hideNameHint)}
+                    </p>
 
                     <label className={styles.label} htmlFor="adopt-email">{t.emailLabel}</label>
                     <input

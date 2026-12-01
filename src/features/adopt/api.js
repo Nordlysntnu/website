@@ -20,18 +20,18 @@ async function call(path, options) {
     return body;
 }
 
-// { open, taken: [{ id, name, held }] }
+// { open, gifts, taken: [{ id, name, held }] }; gifts is true when the CMS stores a gift's recipient (#204).
 export const loadPanels = () => call('panels');
 
-// { reference, redirectUrl }
-export const startCheckout = ({ panels, name, showName, email }) => call('checkout', {
+// { reference, redirectUrl }. giftTo only for a gift (#204).
+export const startCheckout = ({ panels, name, showName, email, giftTo }) => call('checkout', {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-    body: JSON.stringify({ panels, name, showName, email }),
+    body: JSON.stringify({ panels, name, showName, email, giftTo }),
 });
 
-// { status: 'pending' | 'paid' | 'cancelled' | 'failed', panels }
+// { status: 'pending' | 'paid' | 'cancelled' | 'failed', panels, giftTo? }
 export const checkStatus = reference => call(`status?reference=${encodeURIComponent(reference)}`);
 
-// { name, cells, amount, paidAt } for a paid adoption (#200); 404 otherwise.
+// { name, cells, amount, paidAt, from? } for a paid adoption (#200); from is the giver of a gift (#204). 404 otherwise.
 export const loadDiploma = reference => call(`diploma?reference=${encodeURIComponent(reference)}`);
