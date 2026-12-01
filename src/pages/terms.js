@@ -10,7 +10,7 @@ import styles from '@features/legal/styles/Terms.module.css';
 // Terms for "Adopt a solar cell". Adopting is a gift to Nordlys, and the name on the cell is a thank-you.
 // The sections cover the points Vipps MobilePay asks for (parties, payment, delivery, withdrawal,
 // returns, complaints, disputes) and end with a short privacy note. The Board approves changes to this text.
-const UPDATED = '30 November 2026';
+const UPDATED = '1 December 2026';
 const { contact } = ORGANIZATION;
 const email = <a href={`mailto:${ORGANIZATION.adoptEmail}`}>{ORGANIZATION.adoptEmail}</a>;
 const kr = value => `${value.toLocaleString('nb-NO')} kr`;
@@ -56,6 +56,10 @@ export default function Terms() {
                                 As a thank-you, the cells you choose are marked as adopted on the page, with your name if you
                                 choose to show it. You do not buy the solar cell or any part of the car, and you get nothing else in return.
                                 The cells stay marked for as long as the car is shown on the page.
+                            </p>
+                            <p>
+                                You can also adopt cells as a gift to someone else. Then the diploma is made out to the person you
+                                name, and their name is the one shown on the cells if you choose to show it. You are still the giver.
                             </p>
                             <p>
                                 We can refuse or remove a name that is offensive, advertises something or belongs to someone else.
@@ -123,6 +127,10 @@ export default function Terms() {
                             <ul>
                                 <li>the cells you adopted, the amount and when you paid;</li>
                                 <li>your name, which we need for our accounts. It is public on the adopt page only if you choose to show it;</li>
+                                <li>
+                                    the name of the person you give the cells to, if you adopt them as a gift. It is on the diploma,
+                                    and public on the adopt page only if you choose to show it. It is not part of our accounts;
+                                </li>
                                 <li>your email, if you gave it. It is never shown on the page;</li>
                                 <li>the payment reference and payment status from Vipps;</li>
                                 <li>a scrambled form of your IP address, only used to stop one person from holding too many cells at once.</li>
@@ -136,8 +144,9 @@ export default function Terms() {
                             </p>
                             <p>
                                 Payment records, with your name, are kept as long as the accounting rules require. You can ask us at {email}
-                                at any time to see or correct your data, to take your name off the page or to delete your email. If you
-                                think we handle your data wrongly, you can complain to Datatilsynet.
+                                at any time to see or correct your data, to take your name off the page or to delete your email. The
+                                person who got cells as a gift can ask us the same about their name. If you think we handle your data
+                                wrongly, you can complain to Datatilsynet.
                             </p>
                         </section>
                     </article>

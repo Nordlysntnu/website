@@ -42,19 +42,23 @@ export default function Diploma({ data, text = TEXT.en }) {
     const t = text.diploma;
     const cells = data.cells ?? [];
     const count = cells.length;
+    // A gift (#204) is made out to the recipient (name), with the giver (from) where the amount usually is.
+    const gift = Boolean(data.from);
     // Long names get a smaller size so they stay on one line.
     const nameSize = data.name.length > 28 ? styles.nameLong : data.name.length > 18 ? styles.nameMedium : '';
     return (
         <div className={styles.sheets}>
             <section className={styles.sheet} aria-label={t.certificate}>
                 <div className={`${styles.frame} ${styles.certificate}`}>
-                    <p className={styles.donor}>{t.donor}</p>
+                    <p className={styles.donor}>{gift ? t.gift : t.donor}</p>
                     <h1 className={styles.title}>{t.certificate}</h1>
                     <div className={styles.ornament} aria-hidden="true"><span /><b>✦</b><span /></div>
                     <p className={styles.presented}>{t.presentedTo}</p>
                     <p className={`${styles.name} ${nameSize}`}>{data.name}</p>
-                    <p className={styles.for}>{t.forAdopting(count)}</p>
-                    <p className={styles.amount}>{text.picker.kr(data.amount)}</p>
+                    <p className={styles.for}>{gift ? t.giftedBy(count) : t.forAdopting(count)}</p>
+                    {gift
+                        ? <p className={`${styles.amount} ${styles.giver} ${data.from.length > 24 ? styles.giverLong : ''}`}>{data.from}</p>
+                        : <p className={styles.amount}>{text.picker.kr(data.amount)}</p>}
                     <div className={styles.signatures}>
                         <div>
                             <span className={styles.line} />
@@ -74,19 +78,19 @@ export default function Diploma({ data, text = TEXT.en }) {
             <section className={styles.sheet} aria-label={t.thankYou}>
                 <div className={`${styles.frame} ${styles.thanks}`}>
                     <div className={styles.left}>
-                        <h2 className={styles.heading}>{t.thanks(data.name)}</h2>
-                        <p className={styles.lead}>{t.forSupporting}</p>
-                        <p>{t.story}</p>
+                        <h2 className={styles.heading}>{gift ? t.dear(data.name) : t.thanks(data.name)}</h2>
+                        <p className={styles.lead}>{gift ? t.giftLead(data.from, count) : t.forSupporting}</p>
+                        <p>{gift ? t.giftStory : t.story}</p>
                         <p>{t.from}</p>
                         <p className={styles.thankYou}>{t.thankYou}</p>
                         <img className={styles.photo} src="/blog/iesc-2026/01-team-belgium.webp" alt={t.photoAlt} />
                     </div>
                     <div className={styles.right}>
                         <h2 className={styles.heading}>{t.yourCells(count)}</h2>
-                        <p className={styles.cells}>{t.cellIs(cells)}</p>
+                        <p className={styles.cells}>{gift ? t.giftCellIs(cells) : t.cellIs(cells)}</p>
                         <p>{t.sits(count, t.area[cellArea(cells)])}</p>
                         <DiplomaCar cells={cells} label={t.carLabel} />
-                        <p>{t.purpose(count)}</p>
+                        <p>{gift ? t.giftPurpose(count) : t.purpose(count)}</p>
                         <Brand />
                     </div>
                 </div>

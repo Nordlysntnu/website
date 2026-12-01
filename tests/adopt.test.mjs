@@ -150,6 +150,26 @@ test('the diploma says where on Lumholtz the cells sit, in both languages', () =
   assert.equal(ADOPT_TEXT.nb.diploma.sits(1, ADOPT_TEXT.nb.diploma.area.front), 'Den sitter foran på Lumholtz, merket med rosa under.');
 });
 
+test('a gift diploma is made out to the recipient, from the giver, in both languages (#204)', () => {
+  const nb = ADOPT_TEXT.nb;
+  const en = ADOPT_TEXT.en;
+  assert.equal(nb.diploma.gift, 'Gave');
+  assert.equal(nb.diploma.giftedBy(1), 'som har fått 1 solcelle på Lumholtz i gave fra');
+  assert.equal(en.diploma.giftedBy(5), 'who has been given 5 solar cells on Lumholtz as a gift from');
+  assert.equal(nb.diploma.dear('Kari Nordmann'), 'Kjære Kari Nordmann,');
+  assert.equal(nb.diploma.giftLead('Ola', 1), 'Ola har adoptert en solcelle på bilen vår til deg.');
+  assert.equal(en.diploma.giftLead('Ola', 10), 'Ola has adopted 10 solar cells on our car for you.');
+  assert.equal(nb.diploma.giftCellIs(['T3']), 'Cellen din er T3');
+  assert.equal(en.diploma.giftCellIs(['T3', 'T4']), 'Your cells are T3, T4');
+  assert.match(nb.diploma.giftPurpose(1), /^Cellen din er en del av solcellebilen vår/);
+  assert.match(nb.diploma.giftTitle, /^Gavediplom/);
+  assert.equal(nb.picker.isGift, 'Dette er en gave');
+  assert.match(nb.picker.paidGift(['C17'], 'Kari'), /^Celle C17 er nå adoptert som en gave til Kari\. Du finner den/);
+  assert.match(en.picker.paidGift(['C17', 'C18'], 'Kari'), /^Cells C17, C18 are now adopted as a gift to Kari\. You can find them/);
+  // The recipient's name is checked like the giver's before it is sent.
+  assert.equal(cleanName('  Kari\u0007  Nordmann '), 'Kari Nordmann');
+});
+
 test('the email is optional, and checked when it is given', () => {
   assert.equal(cleanEmail(''), '');
   assert.equal(cleanEmail('   '), '');

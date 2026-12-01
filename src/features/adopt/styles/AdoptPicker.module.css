@@ -248,6 +248,12 @@
     cursor: pointer;
 }
 
+/* "This is a gift" (#204), above the names. */
+.giftCheck {
+    margin-top: 0.75rem;
+    font-weight: 500;
+}
+
 /* Vipps' own button (web component). Brand rules: no hover effects, border or resizing below other buttons. */
 .vippsOfficial {
     width: 100%;
