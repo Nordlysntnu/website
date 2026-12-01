@@ -10,14 +10,19 @@ export const PanelAdoptions: CollectionConfig = {
   labels: { singular: 'Cell adoption', plural: 'Cell adoptions' },
   admin: {
     useAsTitle: 'reference',
-    defaultColumns: ['displayName', 'nameReview', 'nameFlags', 'status', 'panelCount', 'amount', 'createdAt'],
-    description: 'Solar cells adopted on the website. Vipps updates the status automatically. Every giver writes a name, which goes to the finance sheet with the payment. It is shown on the website only if the giver ticked "Show name on the car" and you set "Name review" to Approved. Choose Hidden for names that are rude, a company or an ad; the cells stay adopted without a name. The terms (/terms, section 2) promise the money back when we refuse a name: refund the payment in the Vipps business portal. The dashboard links to the names waiting for review. To approve several at once, tick them in the list and use Edit.',
+    defaultColumns: ['displayName', 'giftTo', 'nameReview', 'nameFlags', 'status', 'panelCount', 'amount', 'createdAt'],
+    description: 'Solar cells adopted on the website. Vipps updates the status automatically. Every giver writes a name, which goes to the finance sheet with the payment. When the cells are a gift, "Gift for" holds the recipient: that name is shown on the car and the diploma, and the giver\'s name stays in the accounts. The name is shown on the website only if the giver ticked "Show name on the car" and you set "Name review" to Approved. Choose Hidden for names that are rude, a company or an ad; the cells stay adopted without a name. The terms (/terms, section 2) promise the money back when we refuse a name: refund the payment in the Vipps business portal. The dashboard links to the names waiting for review. To approve several at once, tick them in the list and use Edit.',
     hidden: ({ user }) => !isAdministrator(user as Parameters<typeof isAdministrator>[0]),
   },
   hooks: {
-    // Keep the flags right when an administrator corrects a name.
+    // Keep the flags right when an administrator corrects a name. They are for the name shown on the car:
+    // the recipient's for a gift (#204), otherwise the giver's.
     beforeChange: [({ data, originalDoc }) => {
-      if (data && 'displayName' in data && data.displayName !== originalDoc?.displayName) data.nameFlags = nameFlagText(data.displayName)
+      if (!data) return data
+      const value = (field: 'displayName' | 'giftTo') => (field in data ? data[field] : originalDoc?.[field])
+      if (value('displayName') !== originalDoc?.displayName || value('giftTo') !== originalDoc?.giftTo) {
+        data.nameFlags = nameFlagText(value('giftTo') || value('displayName'))
+      }
       return data
     }],
   },
@@ -40,7 +45,10 @@ export const PanelAdoptions: CollectionConfig = {
     { name: 'panels', label: 'Cells', type: 'json', required: true, access: serverOnly, admin: { readOnly: true } },
     { name: 'panelCount', label: 'Number of cells', type: 'number', required: true, access: serverOnly, admin: { readOnly: true } },
     { name: 'amount', type: 'number', required: true, access: serverOnly, admin: { readOnly: true, description: 'Whole kroner.' } },
-    { name: 'displayName', type: 'text', maxLength: 40, admin: { description: 'The giver\'s name. You may correct the spelling.' } },
+    { name: 'displayName', type: 'text', maxLength: 40, admin: { description: 'The giver\'s name (the person who paid), for the accounts. You may correct the spelling.' } },
+    // Set when the giver ticked "This is a gift" (#204). Not sent to the finance sheet.
+    { name: 'giftTo', label: 'Gift for', type: 'text', maxLength: 40,
+      admin: { description: 'The recipient, when the cells are a gift. Shown on the car and the diploma instead of the giver\'s name. You may correct the spelling.' } },
     { name: 'nameReview', label: 'Name review', type: 'select', required: true, defaultValue: 'pending', index: true, options: NAME_REVIEW_OPTIONS,
       admin: { description: 'Only Approved names are shown on the website.' } },
     { name: 'nameFlags', label: 'Check', type: 'text', access: serverOnly,
