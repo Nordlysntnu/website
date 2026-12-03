@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { getPayload, handleEndpoints } from 'payload'
 import { PANELS, priceFor } from '../../src/features/adopt/adopt.mjs'
@@ -345,7 +345,42 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   assert.equal(taken.find((panel: { id: string }) => panel.id === ids(1, 20)[0]).name, 'Ola Nordmann')
   assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [gift] })), { sent: 1 })
   assert.deepEqual(JSON.parse(sentBodies.at(-1)!).rows.map((row: { name: string }) => row.name), ['Kari'])
+
+  // The diploma email (#217): sent once to a giver who wrote an address, never in manual mode, and not for
+  // payments from before the emails started. The local CMS writes mail to its private outbox.
+  const { sendDiplomaEmails } = await import('../src/lib/adoption-email')
+  const outbox = path.join(dataDir, 'outbox')
+  const mails = async () => Promise.all((await readdir(outbox).catch(() => [])).map(async file => JSON.parse(await readFile(path.join(outbox, file), 'utf8'))))
+  await payload.update({ collection: 'panel-adoptions', id: giftOrder.id, overrideAccess: true,
+    data: { email: 'kari.gift@example.com', paidAt: '2026-11-30T12:00:00.000Z' } })
+  assert.deepEqual(await sendDiplomaEmails(payload, { ...process.env, CMS_EMAIL_MODE: 'manual' }), { sent: 0 })
+  assert.equal((await mails()).length, 0, 'manual mode sends nothing')
+  assert.deepEqual(await sendDiplomaEmails(payload), { sent: 1 }, 'only the payment from after the start, with an address')
+  const [mail] = await mails()
+  assert.equal(mail.to, 'kari@example.com')
+  assert.equal(mail.subject, 'Diplomet ditt fra Nordlys NTNU · Your diploma from Nordlys NTNU')
+  assert.ok(mail.text.includes(`https://nordlysntnu.no/adopt/diploma?reference=${reference}`))
+  assert.ok(mail.text.includes('Tusen takk for at du adopterte 5 solceller på Lumholtz!'))
+  assert.ok((await payload.findByID({ collection: 'panel-adoptions', id: order.id, overrideAccess: true })).diplomaSentAt)
+  assert.deepEqual(await sendDiplomaEmails(payload), { sent: 0 }, 'nothing is sent twice')
+  assert.equal((await mails()).length, 1)
   await payload.destroy?.()
+})
+
+test('the diploma email thanks the giver, names a gift\'s recipient and keeps names safe', async () => {
+  const { diplomaEmail } = await import('../src/lib/adoption-email')
+  const reference = 'nordlys-adopt-' + 'a'.repeat(20)
+  const plain = diplomaEmail({ id: 1, reference, email: 'ola@example.com', displayName: 'Ola', panelCount: 1 }, 'https://nordlysntnu.no')
+  assert.equal(plain.to, 'ola@example.com')
+  assert.ok(plain.text.startsWith('Hei Ola,\n\nTusen takk for at du adopterte 1 solcelle på Lumholtz!'))
+  assert.ok(plain.text.includes('Thank you for adopting 1 solar cell on Lumholtz!'))
+  assert.ok(plain.html.includes(`href="https://nordlysntnu.no/adopt/diploma?reference=${reference}"`))
+
+  const gift = diplomaEmail({ id: 2, reference, email: 'kari@example.com', displayName: 'Kari', giftTo: '<b>Ola</b>\r\nBcc: x@y.z', panelCount: 5 })
+  assert.equal(gift.subject, 'Gavediplomet til <b>Ola</b> Bcc: x@y.z · The gift diploma for <b>Ola</b> Bcc: x@y.z', 'one line, whatever the name')
+  assert.ok(gift.text.includes('ga 5 solceller på Lumholtz i gave til <b>Ola</b> Bcc: x@y.z!'))
+  assert.ok(gift.text.includes('Thank you for giving 5 solar cells on Lumholtz to'))
+  assert.ok(!gift.html.includes('<b>Ola</b>') && gift.html.includes('&lt;b&gt;Ola&lt;/b&gt;'), 'names are escaped in HTML')
 })
 
 test('the finance sheet settings are both set or both empty, and point at an Apps Script web app', async () => {

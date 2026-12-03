@@ -9,6 +9,7 @@ import * as migration_20261128_000128_scheduled_posts from './20261128_000128_sc
 import * as migration_20261129_222147_snapshot_after_adopt_merge from './20261129_222147_snapshot_after_adopt_merge';
 import * as migration_20261130_160749_panel_adoption_ledger from './20261130_160749_panel_adoption_ledger';
 import * as migration_20261201_011139_panel_adoption_gift from './20261201_011139_panel_adoption_gift';
+import * as migration_20261201_151736_panel_adoption_diploma_email from './20261201_151736_panel_adoption_diploma_email';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261201_011139_panel_adoption_gift.up,
     down: migration_20261201_011139_panel_adoption_gift.down,
-    name: '20261201_011139_panel_adoption_gift'
+    name: '20261201_011139_panel_adoption_gift',
+  },
+  {
+    up: migration_20261201_151736_panel_adoption_diploma_email.up,
+    down: migration_20261201_151736_panel_adoption_diploma_email.down,
+    name: '20261201_151736_panel_adoption_diploma_email'
   },
 ];

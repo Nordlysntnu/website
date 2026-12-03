@@ -1,12 +1,12 @@
 import type { Endpoint, PayloadRequest, Where } from 'payload'
 import {
-  AdoptError, clientKey, diplomaFor, publicPanels, settleStale, startCheckout, syncAdoption,
+  AdoptError, adoptWebsiteURL, clientKey, diplomaFor, publicPanels, settleStale, startCheckout, syncAdoption,
   type Adoption, type AdoptionStore,
 } from './adoptions'
 import { mockVipps, verifyWebhook, vippsClient, vippsConfig, type Vipps, type VippsConfig } from './vipps'
 
 const collection = 'panel-adoptions'
-const websiteURL = () => process.env.ADOPT_WEBSITE_URL || 'https://nordlysntnu.no'
+const websiteURL = () => adoptWebsiteURL()
 
 function payloadStore(req: PayloadRequest): AdoptionStore {
   const { payload } = req
