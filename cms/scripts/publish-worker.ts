@@ -10,6 +10,7 @@ import { recoverInterruptedJobs, reconcilePublication } from '../src/publishing/
 import { websiteQueue } from '../src/publishing/queue'
 import { publishDuePosts } from '../src/lib/schedule'
 import { sendLedgerRows } from '../src/lib/adoption-ledger'
+import { sendDiplomaEmails } from '../src/lib/adoption-email'
 
 if(existsSync('.env.local'))process.loadEnvFile('.env.local')
 process.env.NORDLYS_PUBLISH_WORKER='true'
@@ -22,6 +23,7 @@ const releaseLock=await lockfile.lock(storage,{realpath:true,stale:60000,update:
 let payload: Awaited<ReturnType<typeof getPayload>> | undefined
 let stopping=false
 let nextLedgerAttempt=0
+let nextDiplomaAttempt=0
 process.on('SIGINT',()=>{stopping=true})
 process.on('SIGTERM',()=>{stopping=true})
 try{
@@ -38,6 +40,13 @@ try{
         await sendLedgerRows(payload).then(()=>{nextLedgerAttempt=0},error=>{
           nextLedgerAttempt=Date.now()+5*60_000
           payload!.logger.error({err:error,msg:'Sending adoptions to the finance sheet failed; trying again in five minutes.'})
+        })
+      }
+      // Givers who wrote an email get the link to their diploma (#217). Same five-minute pause after a failure.
+      if(Date.now()>=nextDiplomaAttempt){
+        await sendDiplomaEmails(payload).then(()=>{nextDiplomaAttempt=0},error=>{
+          nextDiplomaAttempt=Date.now()+5*60_000
+          payload!.logger.error({err:error,msg:'Emailing a diploma link failed; trying again in five minutes.'})
         })
       }
       const desired=await reconcilePublication(payload,config)

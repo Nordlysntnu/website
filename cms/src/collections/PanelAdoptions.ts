@@ -64,6 +64,9 @@ export const PanelAdoptions: CollectionConfig = {
     // Set when the finance sheet confirmed this payment (#182). Empty paid adoptions are sent again.
     { name: 'ledgerSentAt', label: 'Sent to finance', type: 'date', access: serverOnly,
       admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'When this payment was added to the finance sheet. Bookkeeping uses the Vipps settlement report.' } },
+    // Set when the giver was emailed the diploma link (#217). Empty paid adoptions with an email are sent again.
+    { name: 'diplomaSentAt', label: 'Diploma emailed', type: 'date', access: serverOnly,
+      admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' }, description: 'When the giver was emailed the link to the diploma. Empty when the giver left no email, or paid before 1 Dec 2026 when these emails started.' } },
     // Hashed IP address, used to limit how many panels one person can hold at a time.
     { name: 'client', type: 'text', index: true, access: { read: () => false, ...serverOnly }, admin: { hidden: true } },
   ],

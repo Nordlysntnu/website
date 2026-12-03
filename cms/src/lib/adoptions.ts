@@ -51,6 +51,9 @@ const MAX_HELD_PER_CLIENT = MAX_PANELS_PER_ORDER
 const final: AdoptionStatus[] = ['paid', 'cancelled', 'failed']
 
 /** The name shown on the car and the thank-you list: the recipient's for a gift, otherwise the giver's. */
+/** The website with the adopt page and the diplomas. */
+export const adoptWebsiteURL = (env: Record<string, string | undefined> = process.env) => env.ADOPT_WEBSITE_URL || 'https://nordlysntnu.no'
+
 export const shownName = (adoption: Pick<Adoption, 'displayName' | 'giftTo'>) => adoption.giftTo || adoption.displayName || null
 
 /** Taken panels for the website: a name only for paid adoptions whose name an administrator approved. */
