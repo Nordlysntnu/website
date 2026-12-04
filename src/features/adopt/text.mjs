@@ -15,7 +15,7 @@ const list = ids => (ids ?? []).join(', ');
 export const TEXT = {
     en: {
         page: {
-            title: 'Adopt a solar cell · Nordlys',
+            title: 'Adopt a solar cell · Nordlys NTNU',
             header: 'Adopt',
             switchTo: 'På norsk',
             switchLabel: 'Vis siden på norsk',
@@ -163,7 +163,7 @@ export const TEXT = {
     },
     nb: {
         page: {
-            title: 'Adopter en solcelle · Nordlys',
+            title: 'Adopter en solcelle · Nordlys NTNU',
             header: 'Adopter',
             switchTo: 'In English',
             switchLabel: 'Show this page in English',

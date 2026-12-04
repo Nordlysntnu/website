@@ -1,7 +1,8 @@
-// What LinkedIn, Slack, Facebook and others show when someone shares a link to the blog.
+// What search engines, LinkedIn, Slack, Facebook and others show for a page or a blog story.
+import { DEFAULT_IMAGE, PAGES } from '../seo/pages.mjs';
+
 export const SITE_URL = 'https://www.nordlysntnu.no';
 export const SITE_NAME = 'Nordlys NTNU';
-export const BLOG_DESCRIPTION = 'Test days, competitions, events and everyday life in Norway’s first solar racing team.';
 
 const absolute = (path) => new URL(path, SITE_URL).href;
 
@@ -30,13 +31,35 @@ export function articleShare(post) {
     };
 }
 
+/**
+ * Share details for an ordinary page, with its title and description from seo/pages.mjs.
+ * A page kept out of search engines gets its robots rule instead of an address and a picture.
+ */
+export function pageShare(path) {
+    const page = PAGES[path];
+    if (!page) throw new Error(`Give ${path} a title and description in src/features/seo/pages.mjs.`);
+    const hidden = Boolean(page.robots);
+    return {
+        type: 'website',
+        title: page.title,
+        description: page.description,
+        url: hidden ? null : absolute(path),
+        image: hidden ? null : image(page.image || DEFAULT_IMAGE),
+        publishedAt: null,
+        robots: page.robots || null,
+    };
+}
+
 /** Share details for the blog list, with the newest story's cover. */
 export function blogShare(posts) {
-    return { type: 'website', title: 'Blog · ' + SITE_NAME, description: BLOG_DESCRIPTION, url: absolute('/blog'), image: image(posts?.[0]?.cover), publishedAt: null };
+    const share = pageShare('/blog');
+    return { ...share, image: image(posts?.[0]?.cover) || share.image };
 }
 
 /** The meta tags as [attribute, key, content] rows, so a page can render them in <Head>. */
 export function shareTags(share) {
+    // No share card for pages kept out of search engines.
+    if (share.robots) return [['name', 'robots', share.robots], ['name', 'description', share.description]].filter(([, , content]) => content);
     const rows = [
         ['name', 'description', share.description],
         ['property', 'og:site_name', SITE_NAME],

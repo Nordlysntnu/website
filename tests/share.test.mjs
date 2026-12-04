@@ -30,11 +30,12 @@ test('without an introduction or cover the card still works', () => {
     assert.ok(!rows.some(([, key]) => key.startsWith('og:image')));
 });
 
-test('the blog list shares the newest cover', () => {
+test('the blog list shares the newest cover, or the default picture without stories', () => {
     const share = blogShare([post, { ...post, cover: null }]);
     assert.equal(share.url, 'https://www.nordlysntnu.no/blog');
+    assert.equal(share.title, 'Blog · Nordlys NTNU');
     assert.equal(share.image.url, articleShare(post).image.url);
-    assert.equal(blogShare([]).image, null);
+    assert.equal(blogShare([]).image.url, 'https://www.nordlysntnu.no/blog/dragvoll1.jpg');
 });
 
 test('long text is cut at a word with an ellipsis', () => {
