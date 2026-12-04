@@ -125,8 +125,8 @@ export const TEXT = {
             terms: ['By giving you accept our ', 'terms', ', which also explain what we do with your name and email.'],
         },
         diploma: {
-            title: 'Your diploma · Nordlys',
-            giftTitle: 'Gift diploma · Nordlys',
+            title: 'Your diploma · Nordlys NTNU',
+            giftTitle: 'Gift diploma · Nordlys NTNU',
             back: 'Back to the car',
             download: 'Download as PDF',
             downloadHint: 'Choose “Save as PDF” in the print window.',
@@ -273,8 +273,8 @@ export const TEXT = {
             terms: ['Ved å gi godtar du ', 'vilkårene våre', ' (på engelsk), som også forklarer hva vi gjør med navnet og e-posten din.'],
         },
         diploma: {
-            title: 'Diplomet ditt · Nordlys',
-            giftTitle: 'Gavediplom · Nordlys',
+            title: 'Diplomet ditt · Nordlys NTNU',
+            giftTitle: 'Gavediplom · Nordlys NTNU',
             back: 'Tilbake til bilen',
             download: 'Last ned som PDF',
             downloadHint: 'Velg «Lagre som PDF» i utskriftsvinduet.',

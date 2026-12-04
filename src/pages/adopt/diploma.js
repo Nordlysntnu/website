@@ -36,7 +36,7 @@ export default function DiplomaPage() {
 
     const ready = state.status === 'ready';
     // The browser suggests the page title as the file name when saving as PDF.
-    const title = ready ? `${(state.data.from ? t.giftTitle : t.title).split(' · ')[0]} – ${state.data.name} · Nordlys` : t.title;
+    const title = ready ? `${(state.data.from ? t.giftTitle : t.title).split(' · ')[0]} – ${state.data.name} · Nordlys NTNU` : t.title;
 
     return (
         <>
