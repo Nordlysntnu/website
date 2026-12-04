@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -17,6 +17,12 @@ const tagsOf = (share) => Object.fromEntries(shareTags(share).map(([, key, conte
 
 test('every page has a title and description in seo/pages.mjs', () => {
     assert.deepEqual(Object.keys(PAGES).sort(), routes.sort());
+});
+
+test('pages set their title through PageHead, never a bare <title>', () => {
+    for (const file of pageFiles) {
+        assert.doesNotMatch(readFileSync(new URL(file, pagesDir), 'utf8'), /<title/, file);
+    }
 });
 
 test('titles are unique and say Nordlys NTNU', () => {

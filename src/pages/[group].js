@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router';
-import Head from "next/head";
+import PageHead from '@features/seo/PageHead';
 import Layout from '@shared/components/Layout';
 import PageHeader from '@shared/components/PageHeader';
 import Content from "@shared/components/Content";
@@ -70,9 +70,8 @@ const TeamGroupPage = () => {
 
   return (
     <>
-      <Head>
-        <title>{`${group ? group.charAt(0).toUpperCase() + group.slice(1) : 'Team'} - Nordlys`}</title>
-      </Head>
+      {/* Not linked from the site and kept out of search engines; see seo/pages.mjs. */}
+      <PageHead path="/[group]" title={group ? `${group.charAt(0).toUpperCase() + group.slice(1)} · Nordlys NTNU` : undefined} />
       <Layout>
         <PageHeader current="Team" />
         <Content>
