@@ -202,13 +202,34 @@ export function tierFor(count) {
     return [...BUNDLES].reverse().find(bundle => count >= bundle.panels)?.panels ?? BUNDLES[0].panels;
 }
 
+// Every giver's own colour on the car (#221, Sander's idea): the cells of one adoption share a colour, so
+// someone who adopts many cells can draw with them. Worked out from the adoption's id, so it needs no
+// database column and never changes. The hue steps by the golden angle, so givers who follow each other get
+// clearly different colours, and it is squeezed into 20°-315° to stay clear of the pinks and reds of a
+// chosen cell. The lightness keeps every colour well apart from the dark navy of a free cell.
+const GOLDEN_ANGLE = 137.508;
+export const GIVER_HUES = { from: 20, to: 315 };
+
+export function giverColor(key) {
+    const text = String(key ?? '');
+    let n = /^\d+$/.test(text) ? Number(text) : 0;
+    if (!/^\d+$/.test(text)) for (const char of text) n = (n * 31 + char.codePointAt(0)) >>> 0;
+    const hue = GIVER_HUES.from + ((n * GOLDEN_ANGLE) % 360) * ((GIVER_HUES.to - GIVER_HUES.from) / 360);
+    return `hsl(${Math.round(hue)}, 70%, 62%)`;
+}
+
 // The thank-you list (#202), from the taken cells the page already has: paid cells with an approved
-// name are grouped by name, biggest gifts first; the others are only counted.
+// name are grouped by name, biggest gifts first; the others are only counted. Each name keeps the colour
+// of its first cell (#221), so the list shows whose cells are whose.
 export function giversFrom(taken) {
     const paid = (taken ?? []).filter(cell => !cell.held);
     const byName = new Map();
-    for (const cell of paid) if (cell.name) byName.set(cell.name, (byName.get(cell.name) ?? 0) + 1);
-    const givers = [...byName].map(([name, cells]) => ({ name, cells }))
-        .sort((a, b) => b.cells - a.cells || a.name.localeCompare(b.name, 'nb'));
+    for (const cell of paid) {
+        if (!cell.name) continue;
+        const giver = byName.get(cell.name) ?? { name: cell.name, cells: 0, color: cell.color ?? null };
+        giver.cells += 1;
+        byName.set(cell.name, giver);
+    }
+    const givers = [...byName.values()].sort((a, b) => b.cells - a.cells || a.name.localeCompare(b.name, 'nb'));
     return { adopted: paid.length, givers, unnamed: paid.filter(cell => !cell.name).length };
 }
