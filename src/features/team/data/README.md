@@ -24,6 +24,8 @@ The supplied names Arif Oraz, Maria Olafsdottir, Rebekka Bakkemo and Ole Jakob K
 
 Edit the person's name, photos and contact details in `members.json`. IDs must be unique positive integers and stay the same when a member returns for another year. Several existing records have the same name but different roles; match records by ID.
 
+After adding a new photo, run `node scripts/compress-team-photos.mjs` from the repository root. It writes a full photo of at most 1600 px (`<folder>/<name>.jpg`) and a grid photo (`<folder>/compressed/<name>.webp`), both upright and without metadata, and points `image` and `fullImage` at them. Photos that are already web-sized are left alone. Add `--remove-originals` to delete originals nothing mentions anymore.
+
 The existing `project` field is historical metadata carried over from the old file. It does not choose which year a person appears under. Displayed membership comes from the files in `projects/`.
 
 Edit the title and groups for a specific year in that project's file. A member can belong to several groups, but their ID must appear only once in each project's member list.
