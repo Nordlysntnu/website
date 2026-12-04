@@ -6,6 +6,7 @@ import Diploma from '@features/adopt/Diploma';
 import { loadDiploma } from '@features/adopt/api';
 import { TEXT } from '@features/adopt/text.mjs';
 import useAdoptLanguage from '@features/adopt/useAdoptLanguage';
+import PageHead from '@features/seo/PageHead';
 import styles from '@features/adopt/styles/DiplomaPage.module.css';
 
 // The giver's diploma (#200): /adopt/diploma?reference=… from the thank-you box after paying.
@@ -35,14 +36,12 @@ export default function DiplomaPage() {
 
     const ready = state.status === 'ready';
     // The browser suggests the page title as the file name when saving as PDF.
-    const title = ready ? `${(state.data.from ? t.giftTitle : t.title).split(' · ')[0]} – ${state.data.name} · Nordlys` : t.title;
+    const title = ready ? `${(state.data.from ? t.giftTitle : t.title).split(' · ')[0]} – ${state.data.name} · Nordlys NTNU` : t.title;
 
     return (
         <>
+            <PageHead path="/adopt/diploma" title={title} />
             <Head>
-                <title>{title}</title>
-                <link rel="icon" href="/favicon.ico" />
-                <meta name="robots" content="noindex, nofollow" />
                 {/* A4 landscape without margins; the local test banner (only on a laptop) is left out of the print. */}
                 <style dangerouslySetInnerHTML={{ __html: '@page { size: A4 landscape; margin: 0; } @media print { #__next > aside { display: none !important; } }' }} />
             </Head>

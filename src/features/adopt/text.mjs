@@ -15,7 +15,7 @@ const list = ids => (ids ?? []).join(', ');
 export const TEXT = {
     en: {
         page: {
-            title: 'Adopt a solar cell · Nordlys',
+            title: 'Adopt a solar cell · Nordlys NTNU',
             header: 'Adopt',
             switchTo: 'På norsk',
             switchLabel: 'Vis siden på norsk',
@@ -125,8 +125,8 @@ export const TEXT = {
             terms: ['By giving you accept our ', 'terms', ', which also explain what we do with your name and email.'],
         },
         diploma: {
-            title: 'Your diploma · Nordlys',
-            giftTitle: 'Gift diploma · Nordlys',
+            title: 'Your diploma · Nordlys NTNU',
+            giftTitle: 'Gift diploma · Nordlys NTNU',
             back: 'Back to the car',
             download: 'Download as PDF',
             downloadHint: 'Choose “Save as PDF” in the print window.',
@@ -163,7 +163,7 @@ export const TEXT = {
     },
     nb: {
         page: {
-            title: 'Adopter en solcelle · Nordlys',
+            title: 'Adopter en solcelle · Nordlys NTNU',
             header: 'Adopter',
             switchTo: 'In English',
             switchLabel: 'Show this page in English',
@@ -273,8 +273,8 @@ export const TEXT = {
             terms: ['Ved å gi godtar du ', 'vilkårene våre', ' (på engelsk), som også forklarer hva vi gjør med navnet og e-posten din.'],
         },
         diploma: {
-            title: 'Diplomet ditt · Nordlys',
-            giftTitle: 'Gavediplom · Nordlys',
+            title: 'Diplomet ditt · Nordlys NTNU',
+            giftTitle: 'Gavediplom · Nordlys NTNU',
             back: 'Tilbake til bilen',
             download: 'Last ned som PDF',
             downloadHint: 'Velg «Lagre som PDF» i utskriftsvinduet.',
