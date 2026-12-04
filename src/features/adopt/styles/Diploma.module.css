@@ -1,5 +1,5 @@
 /* The giver's diploma (#200). Everything inside a page is sized in cqw (1% of the page width), so the
-   pages scale with the screen and print at exactly A4 landscape. */
+   pages scale with the screen and with the paper they are printed on. */
 
 .sheets {
     display: grid;
@@ -293,7 +293,10 @@
     margin-top: auto;
 }
 
-/* Printing or saving as PDF: one page per A4 sheet, nothing else. */
+/* Printing or saving as PDF: one sheet per page, nothing else. Chrome and Firefox keep the page's
+   @page rule (A4 landscape, no margins), so a sheet fills the page. Safari and the iPhone ignore it and
+   print on portrait A4 or Letter with margins (#223), so a sheet takes the width of the paper, or on
+   landscape paper with margins its height, and keeps its shape. */
 @media print {
     .sheets {
         display: block;
@@ -302,10 +305,11 @@
     }
 
     .sheet {
-        width: 297mm;
-        height: 210mm;
-        aspect-ratio: auto;
+        width: min(100%, 100vh * 297 / 210);
+        height: auto;
+        margin: 0 auto;
         box-shadow: none;
+        break-inside: avoid;
         break-after: page;
     }
 
