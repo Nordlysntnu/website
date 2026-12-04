@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { jsonLd, organizationData } from '../src/features/seo/structured-data.mjs';
-import { ORGANIZATION } from '../src/features/ui/organization.js';
+import { ORGANIZATION } from '../src/features/ui/organization.mjs';
 
 const logo = '/_next/static/media/Logo.0a1b2c3d.png';
 
