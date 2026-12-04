@@ -5,6 +5,7 @@ import { mkdir, readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { getPayload, handleEndpoints } from 'payload'
 import { PANELS, priceFor } from '../../src/features/adopt/adopt.mjs'
+import { giverColor } from '../../src/features/adopt/adopt.mjs'
 import { AdoptError, diplomaFor, publicPanels, startCheckout, syncAdoption, type Adoption, type AdoptionStore, type NewAdoption } from '../src/lib/adoptions'
 import { mockVipps, verifyWebhook, vippsClient, vippsConfig, type PaymentInfo, type Vipps } from '../src/lib/vipps'
 import { nameFlags } from '../src/lib/name-review'
@@ -126,6 +127,7 @@ test('checkout holds the panels, sets the price on the server and captures after
   let taken = await publicPanels(store)
   assert.equal(taken.length, 10)
   assert.ok(taken.every(panel => panel.held && panel.name === null), 'unpaid panels are held without a name')
+  assert.ok(taken.every(panel => panel.color === null), 'held panels have no colour yet')
   await assert.rejects(checkout(store, vipps, { panels: [ids(10)[3]], name: 'Kari' }, 'client-b'), (error: AdoptError) => error.status === 409)
 
   vipps.state = 'AUTHORIZED'
@@ -136,6 +138,7 @@ test('checkout holds the panels, sets the price on the server and captures after
   assert.deepEqual(calls, ['create', 'get', 'capture'])
   taken = await publicPanels(store)
   assert.ok(taken.every(panel => !panel.held && panel.name === null), 'a paid adoption shows no name before review')
+  assert.ok(taken.every(panel => panel.color === giverColor(rows[0].id)), 'every cell of a paid adoption has the colour of its giver (#221)')
   await store.update(rows[0].id, { nameReview: 'hidden' })
   assert.ok((await publicPanels(store)).every(panel => panel.name === null), 'a hidden name stays off the page')
   await store.update(rows[0].id, { nameReview: 'approved' })
