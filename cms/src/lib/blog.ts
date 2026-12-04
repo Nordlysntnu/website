@@ -45,7 +45,7 @@ export function focalStyle(photo?: Pick<Media, 'focalX' | 'focalY'> | null) {
 export function coverPhoto(post: Post) {
   const chosen = asPhoto(post.coverImage)
   if (chosen) return chosen
-  const firstGallery = asPhoto(post.gallery?.[0]?.image)
+  const firstGallery = asPhoto(post.gallery?.[0])
   if (firstGallery) return firstGallery
   let inline: Media | undefined
   walk(post.content, (node) => {
@@ -64,7 +64,7 @@ export function postPhotoIDs(post: Post) {
     if (typeof id === 'number' && Number.isSafeInteger(id) && id > 0) ids.add(id)
   }
   add(post.coverImage)
-  post.gallery?.forEach(({ image }) => add(image))
+  post.gallery?.forEach(add)
   walk(post.content, (node) => {
     if (node.type === 'upload' && node.relationTo === 'media') add(node.value)
     blockPhotos(node).forEach(add)
