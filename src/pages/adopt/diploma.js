@@ -42,8 +42,9 @@ export default function DiplomaPage() {
         <>
             <PageHead path="/adopt/diploma" title={title} />
             <Head>
-                {/* A4 landscape without margins; the local test banner (only on a laptop) is left out of the print. */}
-                <style dangerouslySetInnerHTML={{ __html: '@page { size: A4 landscape; margin: 0; } @media print { #__next > aside { display: none !important; } }' }} />
+                {/* A4 landscape without margins, where the browser allows it (#223). The paper around the sheets
+                    stays white, also in dark mode, and the local test banner (only on a laptop) is left out. */}
+                <style dangerouslySetInnerHTML={{ __html: '@page { size: A4 landscape; margin: 0; } @media print { html, body { background: #ffffff !important; color-scheme: light !important; } #__next > aside { display: none !important; } }' }} />
             </Head>
             <main className={styles.page}>
                 <div className={styles.toolbar}>
