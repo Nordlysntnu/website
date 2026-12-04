@@ -31,7 +31,10 @@ export default function Givers({ taken, text = TEXT.en }) {
                             <ul className={styles.names}>
                                 {group.givers.map(giver => (
                                     <li key={giver.name}>
-                                        <span>{giver.name}</span>
+                                        <span className={styles.name}>
+                                            {giver.color && <span className={styles.colour} style={{ background: giver.color }} aria-hidden="true" />}
+                                            {giver.name}
+                                        </span>
                                         <span className={styles.cells}>{t.panels(giver.cells)}</span>
                                     </li>
                                 ))}

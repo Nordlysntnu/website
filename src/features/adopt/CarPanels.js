@@ -67,6 +67,8 @@ export default function CarPanels({ selected, taken, onToggle, disabled, text = 
                         const owner = taken.get(panel.id);
                         const chosen = selected.has(panel.id);
                         const state = owner ? (owner.held ? styles.held : styles.adopted) : chosen ? styles.chosen : styles.free;
+                        // Each giver's own colour (#221); a CMS without colours keeps the pink of .adopted.
+                        const colour = owner && !owner.held && owner.color ? { fill: owner.color } : undefined;
                         return (
                             <rect
                                 key={panel.id}
@@ -77,6 +79,7 @@ export default function CarPanels({ selected, taken, onToggle, disabled, text = 
                                 width={panel.w - 4}
                                 height={panel.h - 4}
                                 rx="2"
+                                style={colour}
                                 role="checkbox"
                                 aria-checked={chosen}
                                 aria-disabled={!!owner || disabled}
