@@ -24,7 +24,8 @@ export function articleShare(post) {
     return {
         type: 'article',
         title: post.title,
-        description: shortText(post.summary || post.excerpt),
+        // A photo-only story has no text of its own; it gets the blog's description instead of none.
+        description: shortText(post.summary || post.excerpt, 160) || PAGES['/blog'].description,
         url: absolute('/blog/' + (post.slug || post.id)),
         image: image(post.cover),
         publishedAt: post.publishedAt || null,

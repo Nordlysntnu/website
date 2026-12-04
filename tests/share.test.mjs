@@ -20,6 +20,14 @@ test('an article shares its title, introduction, cover and canonical address', (
     assert.equal(tags.description, tags['og:description']);
 });
 
+test('a photo-only story gets the blog description, and long text is cut for search results', () => {
+    const photos = articleShare({ id: 43, title: 'Photos from the workshop', summary: '', excerpt: '', publishedAt: null, cover: null });
+    assert.ok(photos.description.length >= 70, 'falls back to the blog description');
+    assert.ok(shareTags(photos).some(([, key]) => key === 'description'));
+    const long = articleShare({ id: 44, title: 'Long', summary: 'word '.repeat(80), publishedAt: null, cover: null });
+    assert.ok(long.description.length <= 160);
+});
+
 test('without an introduction or cover the card still works', () => {
     const share = articleShare({ id: 12, title: 'No photo', summary: '', excerpt: 'From the body text.', publishedAt: null, cover: null });
     assert.equal(share.url, 'https://www.nordlysntnu.no/blog/12');
