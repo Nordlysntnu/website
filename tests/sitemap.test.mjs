@@ -68,8 +68,8 @@ test('the sitemap is sitemaps.org XML with every value escaped', () => {
     ].join('\n'));
 });
 
-test('robots.txt allows everything except the hidden pages and names the sitemap', () => {
-    assert.equal(robotsTxt(), 'User-agent: *\nDisallow: /adopt/diploma\nDisallow: /cv\nDisallow: /memberlogin\n\nSitemap: https://www.nordlysntnu.no/sitemap.xml\n');
+test('robots.txt allows everything, so the noindex tags can be read, and names the sitemap', () => {
+    assert.equal(robotsTxt(), 'User-agent: *\nAllow: /\n\nSitemap: https://www.nordlysntnu.no/sitemap.xml\n');
     assert.deepEqual(NOT_IN_SEARCH, ['/adopt/diploma', '/cv', '/memberlogin']);
 });
 

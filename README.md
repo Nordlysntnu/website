@@ -47,7 +47,7 @@ npx serve@latest out
 
 Open the address printed in the terminal. Check direct page URLs such as `/about` and `/blog`, as well as navigation from the homepage.
 
-Every build also writes `out/robots.txt` and `out/sitemap.xml` for search engines. The sitemap lists the pages in `src/pages` and the published blog posts, with `https://www.nordlysntnu.no` addresses. A new page is included automatically. To keep a page out of search engines, add it to `NOT_IN_SEARCH` in [src/features/seo/sitemap.mjs](src/features/seo/sitemap.mjs) and give it a `noindex` tag. The files are written by a Next.js build adapter ([src/features/seo/build-adapter.mjs](src/features/seo/build-adapter.mjs), set as `adapterPath` in `next.config.js`), so they are also made when the CMS publisher runs `next build` directly.
+Every build also writes `out/robots.txt` and `out/sitemap.xml` for search engines. The sitemap lists the pages in `src/pages` and the published blog posts, with `https://www.nordlysntnu.no` addresses. A new page is included automatically. To keep a page out of search engines, give it a `noindex` tag and add it to `NOT_IN_SEARCH` in [src/features/seo/sitemap.mjs](src/features/seo/sitemap.mjs) so it is left out of the sitemap. Do not block it in `robots.txt`: search engines never fetch a blocked page, so they would never see the `noindex`. The files are written by a Next.js build adapter ([src/features/seo/build-adapter.mjs](src/features/seo/build-adapter.mjs), set as `adapterPath` in `next.config.js`), so they are also made when the CMS publisher runs `next build` directly.
 
 The existing `npm start` script runs `next start`, which is incompatible with this static export. The separate `npm run export` script is also obsolete; exporting happens during the build.
 

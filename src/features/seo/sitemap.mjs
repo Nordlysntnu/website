@@ -4,7 +4,10 @@ import { access, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { SITE_URL, articleShare } from '../cms/share.mjs';
 
-/** Pages kept out of search engines: disallowed in robots.txt and left out of the sitemap. */
+/**
+ * Pages kept out of search engines. They carry a noindex tag and are left out of the sitemap, but are
+ * not blocked in robots.txt: a blocked page is never fetched, so its noindex would never be read.
+ */
 export const NOT_IN_SEARCH = ['/adopt/diploma', '/cv', '/memberlogin'];
 
 const PAGE_FILE = /\.(js|jsx|ts|tsx)$/;
@@ -71,9 +74,9 @@ export function sitemapXml(entries) {
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows.join('') + '</urlset>\n';
 }
 
-/** robots.txt: everything may be crawled except the pages kept out of search, and where the sitemap is. */
+/** robots.txt: everything may be crawled (hidden pages use noindex, see NOT_IN_SEARCH), and where the sitemap is. */
 export function robotsTxt() {
-    return ['User-agent: *', ...NOT_IN_SEARCH.map((route) => 'Disallow: ' + route), '', 'Sitemap: ' + pageUrl('/sitemap.xml'), ''].join('\n');
+    return ['User-agent: *', 'Allow: /', '', 'Sitemap: ' + pageUrl('/sitemap.xml'), ''].join('\n');
 }
 
 const exportedFile = (outDir, url) => path.join(outDir, ...((decodeURIComponent(new URL(url).pathname).slice(1) || 'index') + '.html').split('/'));
