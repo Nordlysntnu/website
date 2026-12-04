@@ -21,6 +21,24 @@ test('exported About records participation and recruitment offers generic member
   assert.doesNotMatch(html,/Finance Member|Group Leader Chassis|Battery Electrical Engineer/);
 });
 
+test('the build exports robots.txt and a sitemap of www addresses that all have a page',()=>{
+  const file=name=>readFileSync(new URL('../out/'+name,import.meta.url),'utf8');
+  const robots=file('robots.txt');
+  assert.doesNotMatch(robots,/^Disallow: \/./m,'hidden pages use noindex, not Disallow');
+  assert.match(robots,/^Sitemap: https:\/\/www\.nordlysntnu\.no\/sitemap\.xml$/m);
+  const xml=file('sitemap.xml');
+  assert.match(xml,/^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1]);
+  assert.ok(urls.includes('https://www.nordlysntnu.no/')&&urls.includes('https://www.nordlysntnu.no/blog'));
+  for(const url of urls){
+    assert.match(url,/^https:\/\/www\.nordlysntnu\.no\/([a-z0-9-]+(\/[a-z0-9-]+)*)?$/,url);
+    const route=new URL(url).pathname.slice(1)||'index';
+    assert.doesNotThrow(()=>page(route),url);
+    assert.doesNotMatch(page(route),/<meta name="robots" content="[^"]*noindex/,url+' is in the sitemap but has noindex');
+    assert.ok(!['adopt/diploma','cv','memberlogin','404'].includes(route),url);
+  }
+});
+
 test('exported blog includes concept review and both original photographs',()=>{
   const html=page('blog');
   assert.match(html,/first concept review/);
