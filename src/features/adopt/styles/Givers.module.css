@@ -74,6 +74,21 @@
     color: #152242;
 }
 
+/* The giver's colour on the car (#221). */
+.name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.colour {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 0.15rem;
+}
+
 .cells {
     flex: none;
     color: #5a6378;
