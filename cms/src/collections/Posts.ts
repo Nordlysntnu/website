@@ -68,10 +68,10 @@ export const Posts: CollectionConfig = {
       admin: { description: 'Shown above the article and on its blog card. If empty, the first gallery or body photo is used. Blog cards crop the photo: open it (pencil icon) and drag the focal point onto what must stay visible. The website gets a lighter copy of every photo, so upload the best original you have.' } },
     { name: 'content', type: 'richText', required: true, label: 'Article body',
       admin: { description: 'Write the article here. Use the toolbar for headings and links. To add a photo, paste it, drop it into the text or use + → Upload. Point at a photo to choose its size and position (small left/right photos have text around them), write the caption under it, and drag the handle on the left to move it.' } },
+    // A list of photos, not an array of rows, so writers can drop many photos at once (#181).
     {
-      name: 'gallery', type: 'array', label: 'Photos', labels: { singular: 'Photo', plural: 'Photos' }, maxRows: 12,
-      admin: { description: 'Optional photo gallery at the end of the article. Drag rows to change their order.' },
-      fields: [{ name: 'image', type: 'upload', relationTo: 'media', required: true, label: 'Photo' }],
+      name: 'gallery', type: 'upload', relationTo: 'media', hasMany: true, maxRows: 12, label: 'Photos',
+      admin: { description: 'Optional photo gallery at the end of the article, up to 12 photos. Drop or choose several photos at once, and drag them to change their order.' },
     },
     { name: 'authorName', type: 'text', label: 'Author', maxLength: 100,
       admin: { position: 'sidebar', description: 'Public byline. Leave blank if the post is from the whole team.' } },

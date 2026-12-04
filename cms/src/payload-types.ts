@@ -229,14 +229,9 @@ export interface Post {
     [k: string]: unknown;
   };
   /**
-   * Optional photo gallery at the end of the article. Drag rows to change their order.
+   * Optional photo gallery at the end of the article, up to 12 photos. Drop or choose several photos at once, and drag them to change their order.
    */
-  gallery?:
-    | {
-        image: number | Media;
-        id?: string | null;
-      }[]
-    | null;
+  gallery?: (number | Media)[] | null;
   /**
    * Public byline. Leave blank if the post is from the whole team.
    */
@@ -628,12 +623,7 @@ export interface PostsSelect<T extends boolean = true> {
   summary?: T;
   coverImage?: T;
   content?: T;
-  gallery?:
-    | T
-    | {
-        image?: T;
-        id?: T;
-      };
+  gallery?: T;
   authorName?: T;
   department?: T;
   publishedAt?: T;
