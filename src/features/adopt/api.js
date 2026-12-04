@@ -20,7 +20,7 @@ async function call(path, options) {
     return body;
 }
 
-// { open, gifts, taken: [{ id, name, held }] }; gifts is true when the CMS stores a gift's recipient (#204).
+// { open, gifts, taken: [{ id, name, held, color }] }; color is the giver's colour (#221), null while held; gifts is true when the CMS stores a gift's recipient (#204).
 export const loadPanels = () => call('panels');
 
 // { reference, redirectUrl }. giftTo only for a gift (#204).
