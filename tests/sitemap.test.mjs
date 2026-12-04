@@ -46,6 +46,7 @@ test('articles are listed once at their canonical slug address with their date',
     for (const post of [article, imported, legacy]) assert.ok(entries.some((entry) => entry.url === articleShare(post).url), 'same address as the canonical tag');
     assert.equal(entries[3].lastmod, '2026-10-20T10:00:00.000Z');
     assert.equal(entries[0].lastmod, null);
+    assert.equal(entries.find((entry) => entry.url.endsWith(legacy.slug)).lastmod, null, 'no made-up day for month-only legacy posts');
     assert.equal(sitemapEntries({ pages: [], posts: [{ ...article, publishedAt: 'soon' }] })[0].lastmod, null, 'no date when it is not known');
     assert.deepEqual(sitemapEntries({ pages: ['/'], posts: null }).map((entry) => entry.url), ['https://www.nordlysntnu.no/']);
 });

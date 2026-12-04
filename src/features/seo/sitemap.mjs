@@ -57,7 +57,8 @@ export function exportedPosts(blogHtml) {
 export function sitemapEntries({ pages, posts }) {
     const entries = pages.map((route) => ({ url: pageUrl(route), lastmod: null }));
     for (const post of posts || []) {
-        const date = Date.parse(post.publishedAt);
+        // Old posts not imported into the CMS only know their month, so they get no lastmod rather than a made-up day.
+        const date = String(post.id).startsWith('legacy-') ? NaN : Date.parse(post.publishedAt);
         entries.push({ url: articleShare(post).url, lastmod: Number.isFinite(date) ? new Date(date).toISOString() : null });
     }
     const seen = new Set();
