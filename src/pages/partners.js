@@ -1,4 +1,4 @@
-import Head from 'next/head';
+import PageHead from '@features/seo/PageHead';
 import Layout from '@shared/components/Layout';
 import PageHeader from '@shared/components/PageHeader';
 import Content from "@shared/components/Content";
@@ -166,10 +166,7 @@ export default function About() {
   }
   return (
       <>
-      <Head>
-        <title>Nordlys</title>
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
+      <PageHead path="/partners" />
       <Layout current="Partners">
         <></>
         <PageHeader title="Partners" />

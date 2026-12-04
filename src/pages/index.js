@@ -1,6 +1,6 @@
 import { blogs } from '@shared/data/blog';
-import Head from 'next/head';
 import { websiteBlogProps } from '@features/cms/snapshot-posts.mjs';
+import PageHead from '@features/seo/PageHead';
 import Landing from '@shared/components/Landing';
 import Layout from '@shared/components/Layout';
 import GoalPane from '@features/home/GoalPane';
@@ -16,10 +16,7 @@ export async function getStaticProps() {
 export default function Home({ cmsPosts = null, cmsError = null }) {
     return (
         <div className={styles.home}>
-            <Head>
-                <title>Nordlys</title>
-                <link rel="icon" href="/favicon.ico" />
-            </Head>
+            <PageHead path="/" />
             <a className={styles.skipLink} href="#home-content">Skip to content</a>
             <Layout current="Home">
                 <Landing />
