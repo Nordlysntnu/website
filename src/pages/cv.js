@@ -1,5 +1,5 @@
-import Head from 'next/head';
 import { hasMemberEmail } from '../../lib/memberPortal.mjs';
+import PageHead from '@features/seo/PageHead';
 import Layout from '@shared/components/Layout';
 import MemberDashboard from '@features/cv/MemberDashboard';
 import AuthPanel from '@features/cv/AuthPanel';
@@ -18,10 +18,7 @@ export default function CvPortal({ memberSite = false }) {
 
     return (
         <>
-            <Head>
-                <title>CV portal | Nordlys</title>
-                <meta name="robots" content="noindex, nofollow" />
-            </Head>
+            <PageHead path={memberSite ? '/memberlogin' : '/cv'} />
             <Layout current="CV portal">
                 <></>
                 <div className={styles.portal}>

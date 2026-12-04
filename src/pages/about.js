@@ -1,4 +1,4 @@
-import Head from 'next/head';
+import PageHead from '@features/seo/PageHead';
 import Layout from '@shared/components/Layout';
 import Mission from '@features/about/Mission';
 import PageHeader from '@shared/components/PageHeader';
@@ -16,10 +16,7 @@ import { MarkdownToCompetitions } from '@features/about/utils/MarkdownToCompetit
 export default function About({ aboutHtmlContent, competitionsData, faqData }) {
   return (
       <>
-      <Head>
-        <title>Nordlys</title>
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
+      <PageHead path="/about" />
       <Layout current="About">
         <></>
         <PageHeader title="About us" />
