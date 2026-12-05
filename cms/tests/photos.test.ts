@@ -37,8 +37,8 @@ test('the Size column shows file size and dimensions', () => {
 
 test('the Used in column counts cover, gallery and body photos once per article', () => {
   const posts = [
-    { id: 1, title: 'Belgium', coverImage: 4, gallery: [{ image: 5 }, { image: { id: 4 } as Media }], content: content([photoBlock(6)]) },
-    { id: 2, title: '  ', coverImage: null, gallery: [{ image: 5 }], content: content() },
+    { id: 1, title: 'Belgium', coverImage: 4, gallery: [5, { id: 4 } as Media], content: content([photoBlock(6)]) },
+    { id: 2, title: '  ', coverImage: null, gallery: [5], content: content() },
     // The published copy of post 1 still has a photo its latest draft removed.
     { id: 1, title: 'Belgium (old title)', coverImage: 7, gallery: [], content: content() },
   ] as Pick<Post, 'id' | 'title' | 'coverImage' | 'gallery' | 'content'>[]
@@ -84,7 +84,7 @@ test('Photos list: previews, useful columns and private usage details', async (t
     await payload.create({ collection: 'posts', user: publisher, overrideAccess: false, context: { skipWebsitePublication: true },
       data: { title: 'Public story', content: content([photoBlock(imported[1].id)]), coverImage: imported[0].id, _status: 'published' } as Post })
     await payload.create({ collection: 'posts', user: writer, overrideAccess: false, draft: true,
-      data: { title: 'Secret draft', content: content(), coverImage: own.id, gallery: [{ image: imported[0].id }] } as Post })
+      data: { title: 'Secret draft', content: content(), coverImage: own.id, gallery: [imported[0].id] } as Post })
     const list = async (user?: User) => new Map((await payload.find({ collection: 'media', user, overrideAccess: false, depth: 0, pagination: false })).docs
       .map((photo) => [photo.id, photo]))
 

@@ -26,8 +26,8 @@ export async function importLegacy(payload:Payload,blogs:Blog[],sourceDir:string
       if(seed){
         if(seed.ownerId || normalized(plain(seed.content))!==normalized(blog.text)||seed.summary||seed.authorName)throw new Error('The existing Belgium demo article has edits. Review its legacy mapping before importing.')
         if(seed.gallery?.length!==blog.images.length)throw new Error('The existing Belgium gallery needs review before importing.')
-        for(const [index,row] of seed.gallery.entries()){
-          const image=typeof row.image==='object' ? row.image : null
+        for(const [index,photo] of seed.gallery.entries()){
+          const image=typeof photo==='object' ? photo : null
           if(!image?.filename||image.filename!==path.basename(image.filename))throw new Error('Invalid demo photo.')
           const original=await readFile(path.join(sourceDir,'public',blog.images[index].slice(1)))
           const copy=await readFile(path.join(cmsRuntime().dataDir,'uploads',image.filename))
@@ -42,7 +42,7 @@ export async function importLegacy(payload:Payload,blogs:Blog[],sourceDir:string
         context:{legacyImport:true,skipWebsitePublication:true},data:{legacyKey:key}})
       linked++
     }else{
-      const gallery=[]
+      const gallery:number[]=[]
       for(const [index,url] of blog.images.entries()){
         if(!url.startsWith('/blog/')||url.split('/').includes('..')||url.includes('\\'))throw new Error('Unsafe legacy image path.')
         const bytes=await readFile(path.join(sourceDir,'public',url.slice(1)))
@@ -52,7 +52,7 @@ export async function importLegacy(payload:Payload,blogs:Blog[],sourceDir:string
           context:{legacyImport:true,skipWebsitePublication:true},
           data:{alt:blog.imageAlts?.[index]||legacyPhotoAlt,legacySource:source},
           filePath:path.join(sourceDir,'public',url.slice(1))})
-        gallery.push({image:media.id})
+        gallery.push(media.id)
       }
       const old=legacyProjection(blog)
       post=await payload.create({collection:'posts',overrideAccess:true,context:{legacyImport:true,skipWebsitePublication:true},

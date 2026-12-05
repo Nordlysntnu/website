@@ -38,7 +38,7 @@ test('local CMS editing and publishing permissions', async (t) => {
       const data = await response.json()
       assert.ok(data.docs.some((post: { title: string }) => post.title.includes('Belgium')))
       assert.ok(data.docs.every((post: { _status: string }) => post._status === 'published'))
-      const galleryPhotoID = data.docs.find((post: { gallery?: { image: number }[] }) => post.gallery?.length)?.gallery[0].image
+      const galleryPhotoID = data.docs.find((post: { gallery?: number[] }) => post.gallery?.length)?.gallery[0]
       if (galleryPhotoID) assert.equal((await request(`/api/media/${galleryPhotoID}`)).status, 200)
       denied((await request('/api/posts/versions')).status)
       denied((await request('/api/posts', undefined, 'POST', { title: 'Unauthorized' })).status)
@@ -87,7 +87,7 @@ test('local CMS editing and publishing permissions', async (t) => {
       const response = await request('/api/posts', marketing.token, 'POST', {
         title: 'Disposable workflow test', content: body, summary: 'A short introduction to our test article.',
         authorName: 'Demo author', department: 'Software', coverImage: extraPhotos[0].id,
-        gallery: [{ image: photoID }], publishedAt: '2026-10-01T12:00:00.000Z', imageFit: 'contain', review: 'ready',
+        gallery: [photoID], publishedAt: '2026-10-01T12:00:00.000Z', imageFit: 'contain', review: 'ready',
       })
       assert.equal(response.status, 201)
       const { doc } = await response.json()
