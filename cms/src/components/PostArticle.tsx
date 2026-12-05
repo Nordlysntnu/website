@@ -65,7 +65,7 @@ const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
 
 export function PostArticle({ post }: { post: Post }) {
   const cover = coverPhoto(post)
-  const photos = (post.gallery ?? []).flatMap(({ image }) => {
+  const photos = (post.gallery ?? []).flatMap((image) => {
     const photo = asPhoto(image)
     return photo ? [photo] : []
   })
