@@ -43,7 +43,8 @@ function Brand() {
     );
 }
 
-export default function Diploma({ data, text = TEXT.en }) {
+// sheetsRef gets the element around the two pages, for "Download as PDF" (#231).
+export default function Diploma({ data, text = TEXT.en, sheetsRef }) {
     const t = text.diploma;
     const cells = data.cells ?? [];
     const count = cells.length;
@@ -52,7 +53,7 @@ export default function Diploma({ data, text = TEXT.en }) {
     // Long names get a smaller size so they stay on one line.
     const nameSize = data.name.length > 28 ? styles.nameLong : data.name.length > 18 ? styles.nameMedium : '';
     return (
-        <div className={styles.sheets}>
+        <div className={styles.sheets} ref={sheetsRef}>
             <section className={styles.sheet} aria-label={t.certificate}>
                 <div className={`${styles.frame} ${styles.certificate}`}>
                     <p className={styles.donor}>{gift ? t.gift : t.donor}</p>

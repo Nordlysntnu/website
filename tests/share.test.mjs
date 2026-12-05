@@ -20,6 +20,14 @@ test('an article shares its title, introduction, cover and canonical address', (
     assert.equal(tags.description, tags['og:description']);
 });
 
+test('a photo-only story gets the blog description, and long text is cut for search results', () => {
+    const photos = articleShare({ id: 43, title: 'Photos from the workshop', summary: '', excerpt: '', publishedAt: null, cover: null });
+    assert.ok(photos.description.length >= 70, 'falls back to the blog description');
+    assert.ok(shareTags(photos).some(([, key]) => key === 'description'));
+    const long = articleShare({ id: 44, title: 'Long', summary: 'word '.repeat(80), publishedAt: null, cover: null });
+    assert.ok(long.description.length <= 160);
+});
+
 test('without an introduction or cover the card still works', () => {
     const share = articleShare({ id: 12, title: 'No photo', summary: '', excerpt: 'From the body text.', publishedAt: null, cover: null });
     assert.equal(share.url, 'https://www.nordlysntnu.no/blog/12');
@@ -30,11 +38,12 @@ test('without an introduction or cover the card still works', () => {
     assert.ok(!rows.some(([, key]) => key.startsWith('og:image')));
 });
 
-test('the blog list shares the newest cover', () => {
+test('the blog list shares the newest cover, or the default picture without stories', () => {
     const share = blogShare([post, { ...post, cover: null }]);
     assert.equal(share.url, 'https://www.nordlysntnu.no/blog');
+    assert.equal(share.title, 'Blog · Nordlys NTNU');
     assert.equal(share.image.url, articleShare(post).image.url);
-    assert.equal(blogShare([]).image, null);
+    assert.equal(blogShare([]).image.url, 'https://www.nordlysntnu.no/blog/dragvoll1.jpg');
 });
 
 test('long text is cut at a word with an ellipsis', () => {

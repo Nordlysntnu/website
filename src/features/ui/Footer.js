@@ -8,9 +8,9 @@ import Facebook from '@assets/symbols-and-logos/Facebook.svg';
 import Linkedin from '@assets/symbols-and-logos/Linkedin.svg';
 
 const socials = [
-    ['Instagram', 'https://www.instagram.com/nordlysntnu/', Instagram],
-    ['LinkedIn', 'https://www.linkedin.com/company/nordlysntnu/', Linkedin],
-    ['Facebook', 'https://www.facebook.com/nordlysntnu', Facebook],
+    ['Instagram', ORGANIZATION.social.instagram, Instagram],
+    ['LinkedIn', ORGANIZATION.social.linkedin, Linkedin],
+    ['Facebook', ORGANIZATION.social.facebook, Facebook],
 ];
 
 const pages = [['About', '/about'], ['Team', '/team'], ['Partners', '/partners'], ['Blog', '/blog'], ['Adopt a cell', '/adopt'], ['Join us', '/join']];

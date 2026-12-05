@@ -2,8 +2,9 @@ import { requestPublication } from '../publishing/queue'
 import { publicationConfig } from '../publishing/config'
 import path from 'node:path'
 import type { Access, CollectionConfig, PayloadRequest, Where } from 'payload'
-import { editorsOnly, isEditor, isPublisher } from '../access'
+import { editorField, editorsOnly, isEditor, isPublisher } from '../access'
 import { postPhotoIDs } from '../lib/blog'
+import { descriptionCheckHook, sizeHook, uploadedByHook, usedInHook } from '../lib/photo-details'
 import { cmsRuntime } from '../lib/runtime'
 
 async function publishedPhotoIDs(req: PayloadRequest) {
@@ -29,9 +30,17 @@ const deletableMedia: Access = async ({ req }) => {
   const ids = await publishedPhotoIDs(req)
   return { id: { not_in: ids } }
 }
+// Worked out when a member reads the photo (see lib/photo-details); never stored or written.
+const computed = { read: editorField, create: () => false, update: () => false }
+
 export const Media: CollectionConfig = {
   slug: 'media', labels: { singular: 'Photo', plural: 'Photos' },
-  admin: { useAsTitle: 'alt', group: 'Content' },
+  admin: {
+    useAsTitle: 'alt', group: 'Content',
+    // The file name column shows a preview, here and when choosing an existing photo for an article (#173).
+    defaultColumns: ['filename', 'alt', 'size', 'usedIn', 'updatedAt'],
+    components: { beforeList: ['/components/PhotoListNote#PhotoListNote'] },
+  },
   access: { create: editorsOnly, read: visibleMedia, update: editableMedia, delete: deletableMedia },
   hooks: { afterChange: [async ({doc,req}) => {
     if (publicationConfig().enabled && !req.context.skipWebsitePublication && (await publishedPhotoIDs(req)).includes(doc.id)) {
@@ -51,8 +60,19 @@ export const Media: CollectionConfig = {
   },
   fields: [
     { name:'legacySource', type:'text', unique:true, access:{read:()=>false,create:()=>false,update:()=>false}, admin:{hidden:true} },
-    { name: 'alt', type: 'text', required: true, label: 'Describe the photo',
-      admin: { description: 'Short description for people using a screen reader.' } },
-    { name: 'ownerId', type: 'number', access: { read: ({ req }) => isEditor(req), create: () => false, update: () => false }, admin: { hidden: true } },
+    { name: 'alt', type: 'text', required: true, label: 'Description',
+      admin: { description: 'What is in the photo, in one short sentence, for people using a screen reader. For example: "Three team members lift the solar panel onto the car". Avoid general text like "Nordlys team photo".',
+        components: { Cell: '/components/PhotoCells#PhotoDescriptionCell' } } },
+    { name: 'descriptionCheck', type: 'text', virtual: true, label: 'Description check', access: computed, hooks: { afterRead: [descriptionCheckHook] },
+      admin: { readOnly: true, disableListColumn: true, disableListFilter: true, condition: (data) => Boolean(data?.descriptionCheck),
+        description: 'Write what is in this photo in the Description field and save. The check updates after saving.' } },
+    { name: 'ownerId', type: 'number', access: { read: ({ req }) => isEditor(req), create: () => false, update: () => false },
+      admin: { hidden: true, disableListColumn: true, disableListFilter: true } },
+    { name: 'uploadedBy', type: 'text', virtual: true, label: 'Uploaded by', access: computed, hooks: { afterRead: [uploadedByHook] },
+      admin: { readOnly: true, position: 'sidebar', disableListFilter: true } },
+    { name: 'usedIn', type: 'text', virtual: true, label: 'Used in', access: computed, hooks: { afterRead: [usedInHook] },
+      admin: { readOnly: true, position: 'sidebar', disableListFilter: true, description: 'Published articles, and drafts you can open, that show this photo.' } },
+    { name: 'size', type: 'text', virtual: true, label: 'Size', access: computed, hooks: { afterRead: [sizeHook] },
+      admin: { hidden: true, disableListFilter: true } },
   ],
 }

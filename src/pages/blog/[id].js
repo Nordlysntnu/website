@@ -1,9 +1,8 @@
-import Head from 'next/head';
 import Layout from '@shared/components/Layout';
 import { CmsArticle } from '@features/cms/CmsBlog';
 import { readWebsitePosts } from '@features/cms/snapshot-posts.mjs';
-import { ShareHead } from '@features/cms/ShareHead';
 import { articleShare } from '@features/cms/share.mjs';
+import PageHead from '@features/seo/PageHead';
 import { blogs } from '@shared/data/blog';
 
 export async function getStaticPaths() {
@@ -16,5 +15,5 @@ export async function getStaticProps({ params }) {
     return post ? { props: { post } } : { notFound: true };
 }
 export default function Article({ post }) {
-    return <Layout><Head><title>{`${post.title} · Nordlys`}</title></Head><ShareHead share={articleShare(post)} /><CmsArticle post={post} /></Layout>;
+    return <Layout><PageHead share={articleShare(post)} title={`${post.title} · Nordlys NTNU`} /><CmsArticle post={post} /></Layout>;
 }

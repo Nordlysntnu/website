@@ -6,6 +6,7 @@ import AdoptPicker from '@features/adopt/AdoptPicker';
 import { PREVIEW } from '@features/adopt/api';
 import { TEXT } from '@features/adopt/text.mjs';
 import useAdoptLanguage from '@features/adopt/useAdoptLanguage';
+import PageHead from '@features/seo/PageHead';
 import styles from '@features/adopt/styles/AdoptPage.module.css';
 
 export default function Adopt() {
@@ -16,12 +17,10 @@ export default function Adopt() {
 
     return (
         <>
-            <Head>
-                <title>{text.page.title}</title>
-                <link rel="icon" href="/favicon.ico" />
-                {/* Preview page: not linked from the site and kept out of search engines until launch. */}
-                {PREVIEW && <meta name="robots" content="noindex, nofollow" />}
-            </Head>
+            {/* The built page and its share card are in English; the tab title follows the language. */}
+            <PageHead path="/adopt" title={text.page.title} />
+            {/* Preview page: not linked from the site and kept out of search engines until launch. */}
+            {PREVIEW && <Head><meta name="robots" content="noindex, nofollow" key="robots" /></Head>}
             <Layout current="Adopt">
                 <></>
                 <PageHeader title={text.page.header} />

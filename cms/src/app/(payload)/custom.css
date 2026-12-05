@@ -217,3 +217,15 @@
 [data-lexical-editor="true"] > :is(ul, ol) { display: flow-root; }
 [data-lexical-editor="true"] > blockquote { clear: both; }
 .LexicalEditorTheme__block:has(.nordlys-photo--left, .nordlys-photo--right) + :is(h2, h3) { margin-top: .35rem; }
+
+/* Photos list (#173): bigger previews, also when choosing an existing photo, and description warnings. */
+.collection-list--media .file__thumbnail { width: 4.5rem; max-width: none; height: 3.375rem; flex: none; overflow: hidden; }
+.collection-list--media .file__filename { overflow-wrap: anywhere; }
+.photo-description-cell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+.editorial-badge.photo-check { color: #794611; background: #fff0d7; font-size: .68rem; padding: .2rem .5rem; }
+.photo-hint { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin: 0 var(--gutter-h, 3rem) 1.5rem; padding: 1rem 1.25rem; border-left: 3px solid #c98a1b; border-radius: 0 8px 8px 0; background: var(--theme-elevation-50); color: var(--theme-text); font-size: .8rem; }
+.photo-hint p { flex: 1 1 28rem; margin: 0; line-height: 1.6; }
+.photo-hint a { color: var(--cms-accent); font-weight: 600; white-space: nowrap; }
+.photo-hint a:focus-visible { outline: 2px solid var(--cms-accent); outline-offset: 2px; }
+[data-theme="dark"] .editorial-badge.photo-check { background: #422d16; color: #f8d8a8; }
+[data-theme="dark"] .photo-hint { border-left-color: #f8d8a8; }

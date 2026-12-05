@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { HOLD_MINUTES, MAX_PANELS_PER_ORDER, cleanEmail, cleanName, priceFor, validPanelSelection } from '../../../src/features/adopt/adopt.mjs'
+import { HOLD_MINUTES, MAX_PANELS_PER_ORDER, cleanEmail, cleanName, giverColor, priceFor, validPanelSelection } from '../../../src/features/adopt/adopt.mjs'
 import type { Vipps } from './vipps'
 import { nameFlagText, type NameReview } from './name-review'
 
@@ -56,14 +56,18 @@ export const adoptWebsiteURL = (env: Record<string, string | undefined> = proces
 
 export const shownName = (adoption: Pick<Adoption, 'displayName' | 'giftTo'>) => adoption.giftTo || adoption.displayName || null
 
-/** Taken panels for the website: a name only for paid adoptions whose name an administrator approved. */
+/**
+ * Taken panels for the website: a name only for paid adoptions whose name an administrator approved, and
+ * for every paid adoption its giver's colour (#221), the same for all its cells. Held cells have no colour.
+ */
 export async function publicPanels(store: AdoptionStore, now = new Date()) {
-  const taken: { id: string; name: string | null; held: boolean }[] = []
+  const taken: { id: string; name: string | null; held: boolean; color: string | null }[] = []
   for (const adoption of await store.holding(now)) {
     const paid = adoption.status === 'paid'
     const approved = adoption.nameReview === 'approved' && adoption.showName !== false
     const name = paid && approved ? shownName(adoption) : null
-    for (const id of adoption.panels) taken.push({ id, name, held: !paid })
+    const color = paid ? giverColor(adoption.id) : null
+    for (const id of adoption.panels) taken.push({ id, name, held: !paid, color })
   }
   return taken
 }

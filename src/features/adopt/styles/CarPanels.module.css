@@ -123,8 +123,9 @@
     background: #ce1046;
 }
 
+/* Adopted cells have their giver's colour (#221), so the legend shows a few of them. */
 .swatch.adopted {
-    background: #f6b8ca;
+    background: linear-gradient(135deg, hsl(133, 70%, 62%) 0 33%, hsl(63, 70%, 62%) 33% 66%, hsl(176, 70%, 62%) 66%);
 }
 
 .info {

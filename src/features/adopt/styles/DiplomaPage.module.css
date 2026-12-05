@@ -44,6 +44,12 @@
     background: #b20b3a;
 }
 
+/* While the PDF is made (#231). */
+.download:disabled {
+    background: #8a5c6b;
+    cursor: progress;
+}
+
 .hint {
     margin: 0;
     color: #4a5368;
