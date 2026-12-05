@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import Head from 'next/head';
 import Content from '@shared/components/Content';
 import Layout from '@shared/components/Layout';
 import PageHeader from '@shared/components/PageHeader';
@@ -7,6 +6,7 @@ import JoinIntro from '@features/join/JoinIntro';
 import GroupCards from '@features/join/GroupCards';
 import ApplySection from '@features/join/ApplySection';
 import { toggleChoice } from '@features/join/choices';
+import PageHead from '@features/seo/PageHead';
 
 import { MarkdownGroupParser } from '@features/join/MarkdownGroupParser';
 
@@ -26,10 +26,7 @@ export default function Join({ groups }) {
 
   return (
     <>
-      <Head>
-        <title>Join · Nordlys</title>
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
+      <PageHead path="/join" />
 
       <Layout current="Join">
         <></>

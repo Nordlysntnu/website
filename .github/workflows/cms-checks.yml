@@ -45,6 +45,12 @@ jobs:
         run: npm --prefix cms run test:adopt
       - name: Scheduled publishing tests
         run: npm --prefix cms run test:schedule
+      - name: Photos list tests
+        run: npm --prefix cms run test:photos
+      - name: Gallery migration tests
+        run: npm --prefix cms run test:gallery
+      - name: Partners tests
+        run: npm --prefix cms run test:partners
       - name: CMS production build
         run: npm --prefix cms run build
       - name: Typecheck

@@ -1,5 +1,5 @@
 /* The giver's diploma (#200). Everything inside a page is sized in cqw (1% of the page width), so the
-   pages scale with the screen and print at exactly A4 landscape. */
+   pages scale with the screen and with the paper they are printed on. */
 
 .sheets {
     display: grid;
@@ -259,13 +259,14 @@
     font-size: 2.1cqw;
 }
 
-/* The team photo from iESC 2026 is wide; show nearly all of it. */
+/* The team photo from iESC 2026 (2400 x 1079) is very wide. Show the whole team and cut only the strip at
+   the top, where a piece of a large sign would show as a black shape (#229). */
 .photo {
     width: 100%;
     margin-top: 1.2cqw;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 2400 / 1000;
     object-fit: cover;
-    object-position: 50% 60%;
+    object-position: 50% 100%;
     border-radius: 0.4cqw;
 }
 
@@ -293,7 +294,10 @@
     margin-top: auto;
 }
 
-/* Printing or saving as PDF: one page per A4 sheet, nothing else. */
+/* Printing or saving as PDF: only the sheets, one per landscape page. Chrome and Firefox keep the page's
+   @page rule (A4 landscape, no margins), so a sheet fills the page. Safari and the iPhone ignore it and
+   print on portrait A4 or Letter with margins (#223), so a sheet takes the width of the paper, or on
+   landscape paper with margins its height, and keeps its shape. */
 @media print {
     .sheets {
         display: block;
@@ -301,15 +305,22 @@
         gap: 0;
     }
 
+    /* On portrait paper both sheets share one page, one above the other (#229), instead of each filling
+       half a page. --two is the widest a sheet can be with two and the gap on one page; 100vh is the
+       page height. On portrait paper it is 85% of the width or more, on landscape paper under 50%. The
+       max() jumps from one sheet per page to two when --two passes about 64% of the width. A media query
+       on orientation does not work here: Chrome answers it for the window, not the paper. */
     .sheet {
-        width: 297mm;
-        height: 210mm;
-        aspect-ratio: auto;
+        --two: min(100%, (100vh - 8mm) * 297 / 420);
+        width: min(100%, 100vh * 297 / 210, max(var(--two), 100% + 10 * (60% - var(--two))));
+        height: auto;
+        margin: 0 auto;
         box-shadow: none;
-        break-after: page;
+        break-inside: avoid;
     }
 
-    .sheet:last-child {
-        break-after: auto;
+    /* The gap between two sheets on one page. Where the second sheet starts a new page, the browser drops it. */
+    .sheet + .sheet {
+        margin-top: 8mm;
     }
 }

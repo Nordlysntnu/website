@@ -36,7 +36,9 @@
     "test:mfa": "tsx --test tests/mfa.test.ts",
     "test:adopt": "tsx --test tests/adoptions.test.ts",
     "vipps:webhook": "tsx scripts/vipps-webhook.ts",
-    "test:schedule": "tsx --test tests/schedule.test.ts"
+    "test:schedule": "tsx --test tests/schedule.test.ts",
+    "test:photos": "tsx --test tests/photos.test.ts",
+    "test:gallery": "tsx --test tests/gallery-migration.test.ts"
   },
   "dependencies": {
     "@payloadcms/db-sqlite": "3.92.1",

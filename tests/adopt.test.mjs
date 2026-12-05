@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BODY_POINTS, BUNDLES, CANOPY, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cellArea, cleanEmail, cleanName, giversFrom, pickNearby, priceFor, tierFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
+import { BODY_POINTS, BUNDLES, CANOPY, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cellArea, cleanEmail, cleanName, GIVER_HUES, giverColor, giversFrom, pickNearby, priceFor, tierFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
 import { DIRECTIONS, neighbour } from '../src/features/adopt/keyboard.mjs';
 import { TEXT as ADOPT_TEXT } from '../src/features/adopt/text.mjs';
 
@@ -113,11 +113,11 @@ test('bundles have names, and the thank-you list groups approved names by gift',
   assert.deepEqual([1, 4, 5, 9, 10, 23].map(tierFor), [1, 1, 5, 5, 10, 10]);
   const taken = [
     { id: 'T3', name: 'Can Arif Oraz', held: false },
-    ...['A1', 'A2', 'A3', 'A4', 'A5'].map(id => ({ id, name: 'Kari', held: false })),
+    ...['A1', 'A2', 'A3', 'A4', 'A5'].map(id => ({ id, name: 'Kari', held: false, color: 'hsl(63, 70%, 62%)' })),
     { id: 'B1', name: null, held: false },
     { id: 'B2', name: null, held: true },
   ];
-  assert.deepEqual(giversFrom(taken), { adopted: 7, givers: [{ name: 'Kari', cells: 5 }, { name: 'Can Arif Oraz', cells: 1 }], unnamed: 1 },
+  assert.deepEqual(giversFrom(taken), { adopted: 7, givers: [{ name: 'Kari', cells: 5, color: 'hsl(63, 70%, 62%)' }, { name: 'Can Arif Oraz', cells: 1, color: null }], unnamed: 1 },
     'held cells are not counted, names waiting for review are only counted');
   assert.deepEqual(giversFrom([]), { adopted: 0, givers: [], unnamed: 0 });
 });
@@ -210,4 +210,17 @@ test('the English and Norwegian texts have the same entries', async () => {
     : typeof value === 'function' ? samples.flatMap(args => { try { return [String(value(...args))]; } catch { return []; } })
     : value && typeof value === 'object' ? Object.values(value).flatMap(texts) : [];
   for (const text of texts(TEXT)) assert.doesNotMatch(text, /panel/i, 'the page says cells, not panels');
+});
+
+test('every giver gets their own colour, clear of the chosen pink, the same every time (#221)', () => {
+  const hue = colour => Number(/^hsl\((\d+), 70%, 62%\)$/.exec(colour)[1]);
+  assert.equal(giverColor(4), giverColor('4'), 'the same id gives the same colour');
+  assert.equal(giverColor(4), giverColor(4));
+  for (let id = 1; id <= 500; id++) {
+    const h = hue(giverColor(id));
+    assert.ok(h >= GIVER_HUES.from && h <= GIVER_HUES.to, `id ${id}: hue ${h} is outside the pinks and reds`);
+    const next = hue(giverColor(id + 1));
+    assert.ok(Math.abs(h - next) >= 25, `ids ${id} and ${id + 1} look different (${h}° and ${next}°)`);
+  }
+  assert.match(giverColor('a1b2'), /^hsl\(\d+, 70%, 62%\)$/, 'ids that are not numbers work too');
 });

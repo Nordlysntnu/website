@@ -38,11 +38,11 @@ const managedBelgium = sourceBelgium ? await payload.count({ collection:'legacy-
 if (!exists.docs.length && !managedBelgium.totalDocs) {
   const blog = blogs.find(post => post.images.some(image => image.includes('01-team-belgium')))
   if (!blog) throw new Error('Belgium source article not found; refusing to import a different article under that title.')
-  const gallery = []
+  const gallery: number[] = []
   for (const [index, image] of blog.images.entries()) {
     const photo = await payload.create({ collection: 'media',
       data: { alt: blog.imageAlts![index] }, filePath: path.resolve('..', 'public', image.slice(1)) })
-    gallery.push({ image: photo.id })
+    gallery.push(photo.id)
   }
   await payload.create({ collection: 'posts', data: {
     title, content: richText(blog.text), gallery, imageFit: 'contain',

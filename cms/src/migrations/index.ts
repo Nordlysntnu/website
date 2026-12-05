@@ -10,7 +10,8 @@ import * as migration_20261129_222147_snapshot_after_adopt_merge from './2026112
 import * as migration_20261130_160749_panel_adoption_ledger from './20261130_160749_panel_adoption_ledger';
 import * as migration_20261201_011139_panel_adoption_gift from './20261201_011139_panel_adoption_gift';
 import * as migration_20261201_151736_panel_adoption_diploma_email from './20261201_151736_panel_adoption_diploma_email';
-import * as migration_20261204_080913_partners from './20261204_080913_partners';
+import * as migration_20261204_080654_gallery_upload_many from './20261204_080654_gallery_upload_many';
+import * as migration_20261205_013016_partners from './20261205_013016_partners';
 
 export const migrations = [
   {
@@ -74,8 +75,13 @@ export const migrations = [
     name: '20261201_151736_panel_adoption_diploma_email',
   },
   {
-    up: migration_20261204_080913_partners.up,
-    down: migration_20261204_080913_partners.down,
-    name: '20261204_080913_partners'
+    up: migration_20261204_080654_gallery_upload_many.up,
+    down: migration_20261204_080654_gallery_upload_many.down,
+    name: '20261204_080654_gallery_upload_many',
+  },
+  {
+    up: migration_20261205_013016_partners.up,
+    down: migration_20261205_013016_partners.down,
+    name: '20261205_013016_partners'
   },
 ];

@@ -71,7 +71,7 @@ export function nodeText(nodes) {
 export function publicPost(doc, options = {}) {
     if (doc?._status !== 'published' || !Number.isSafeInteger(doc.id) || doc.id <= 0) throw new Error('Expected a published article.');
     const nodes = publicNodes(doc.content?.root?.children, 0, options);
-    const gallery = (Array.isArray(doc.gallery) ? doc.gallery : []).map((row) => (options.photo || publicPhoto)(row.image)).filter(Boolean);
+    const gallery = (Array.isArray(doc.gallery) ? doc.gallery : []).map((photo) => (options.photo || publicPhoto)(photo)).filter(Boolean);
     const inlinePhoto = (items) => items.reduce((found, item) => found || item.photo || item.photos?.[0] || inlinePhoto(item.children || []), null);
     return { id: doc.id, legacyKey: doc.legacyKey || null, slug: doc.legacyKey || String(doc.id), title: String(doc.title || ''), summary: String(doc.summary || ''), author: String(doc.authorName || ''),
         department: String(doc.department || 'Team'), publishedAt: String(doc.publishedAt || ''), nodes,

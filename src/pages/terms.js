@@ -1,10 +1,10 @@
-import Head from 'next/head';
 import Link from 'next/link';
 import Content from '@shared/components/Content';
 import Layout from '@shared/components/Layout';
 import PageHeader from '@shared/components/PageHeader';
 import { ORGANIZATION } from '@features/ui/organization';
 import { BUNDLES } from '@features/adopt/adopt.mjs';
+import PageHead from '@features/seo/PageHead';
 import styles from '@features/legal/styles/Terms.module.css';
 
 // Terms for "Adopt a solar cell". Adopting is a gift to Nordlys, and the name on the cell is a thank-you.
@@ -18,10 +18,7 @@ const kr = value => `${value.toLocaleString('nb-NO')} kr`;
 export default function Terms() {
     return (
         <>
-            <Head>
-                <title>Terms and privacy · Nordlys</title>
-                <link rel="icon" href="/favicon.ico" />
-            </Head>
+            <PageHead path="/terms" />
             <Layout current="Terms">
                 <></>
                 <PageHeader title="Terms" />

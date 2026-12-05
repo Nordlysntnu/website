@@ -32,6 +32,8 @@ import { ShareArticle as ShareArticle_248fdeb04d76c1bc10a06cb3308f19b1 } from '.
 import { ReviewCell as ReviewCell_9e80983a0107b72c09b4c3500c564633 } from '../../../components/ReviewCell'
 import { ReviewAction as ReviewAction_8dcd39d0afee7223dfa6ac5b4705dd4c } from '../../../components/ReviewAction'
 import { WorkflowLinks as WorkflowLinks_ca78ef09575ccfa7e8e171c5ed284bac } from '../../../components/WorkflowLinks'
+import { PhotoDescriptionCell as PhotoDescriptionCell_8ddb1c2a9cbce76aca212df4d84dee76 } from '../../../components/PhotoCells'
+import { PhotoListNote as PhotoListNote_b8f64d76bc5977489f8d30e25b44cb42 } from '../../../components/PhotoListNote'
 import { Icon as Icon_919492c8e60179286a0f183c0a5b652e } from '../../../components/Logo'
 import { Logo as Logo_919492c8e60179286a0f183c0a5b652e } from '../../../components/Logo'
 import { AdminThemeToggle as AdminThemeToggle_93d5ce7742c082dd07752abaa45561c3 } from '../../../components/AdminThemeToggle'
@@ -76,6 +78,8 @@ export const importMap = {
   "/components/ReviewCell#ReviewCell": ReviewCell_9e80983a0107b72c09b4c3500c564633,
   "/components/ReviewAction#ReviewAction": ReviewAction_8dcd39d0afee7223dfa6ac5b4705dd4c,
   "/components/WorkflowLinks#WorkflowLinks": WorkflowLinks_ca78ef09575ccfa7e8e171c5ed284bac,
+  "/components/PhotoCells#PhotoDescriptionCell": PhotoDescriptionCell_8ddb1c2a9cbce76aca212df4d84dee76,
+  "/components/PhotoListNote#PhotoListNote": PhotoListNote_b8f64d76bc5977489f8d30e25b44cb42,
   "/components/Logo#Icon": Icon_919492c8e60179286a0f183c0a5b652e,
   "/components/Logo#Logo": Logo_919492c8e60179286a0f183c0a5b652e,
   "/components/AdminThemeToggle#AdminThemeToggle": AdminThemeToggle_93d5ce7742c082dd07752abaa45561c3,
