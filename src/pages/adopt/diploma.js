@@ -47,7 +47,7 @@ export default function DiplomaPage() {
     async function download() {
         setSaving('making');
         try {
-            const pdf = await diplomaPdf([...sheetsRef.current.children], title);
+            const pdf = await diplomaPdf(sheetsRef.current, title);
             saveFile(pdf, pdfFileName(`${kind} – ${state.data.name} – Nordlys NTNU`));
             setSaving('idle');
         } catch (error) {

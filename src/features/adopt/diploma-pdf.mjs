@@ -8,6 +8,9 @@ export const A4_LANDSCAPE = { width: 841.89, height: 595.28 };
 
 // Pixels across each page: about 210 dpi on A4, sharp on paper and well within the canvas limits of phones.
 const PAGE_PIXELS = 2480;
+// The sheets are drawn from a hidden copy this wide (CSS px), so the PDF is the same on every screen. On a
+// phone the sheets are only about 350 px wide, and Safari leaves out lines thinner than a pixel when it draws.
+const DRAW_WIDTH = 1240;
 
 /** Width, height and number of colour components of a JPEG, read from its frame header. */
 export function jpegSize(bytes) {
@@ -102,18 +105,29 @@ export function pdfFileName(name) {
     return `${clean || 'Diploma'}.pdf`;
 }
 
-/** The diploma's sheets (the page elements, one per A4 page) as a PDF Blob. Runs in the browser only. */
+/**
+ * The diploma as a PDF Blob: `sheets` is the element around the sheets, and each sheet becomes one A4 page.
+ * Runs in the browser only.
+ */
 export async function diplomaPdf(sheets, title) {
     const { domToBlob } = await import('modern-screenshot');
-    const jpegs = [];
-    for (const sheet of sheets) {
-        const { width } = sheet.getBoundingClientRect();
-        // The library paints this colour over the sheet's own background, so it must be the sheet's colour.
-        const backgroundColor = getComputedStyle(sheet).backgroundColor;
-        const image = await domToBlob(sheet, { type: 'image/jpeg', quality: 0.9, scale: PAGE_PIXELS / width, backgroundColor });
-        jpegs.push(new Uint8Array(await image.arrayBuffer()));
+    const copy = sheets.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    Object.assign(copy.style, { position: 'fixed', top: '0', left: '-20000px', width: `${DRAW_WIDTH}px`, maxWidth: 'none', pointerEvents: 'none' });
+    document.body.append(copy);
+    try {
+        const jpegs = [];
+        for (const sheet of copy.children) {
+            const { width } = sheet.getBoundingClientRect();
+            // The library paints this colour over the sheet's own background, so it must be the sheet's colour.
+            const backgroundColor = getComputedStyle(sheet).backgroundColor;
+            const image = await domToBlob(sheet, { type: 'image/jpeg', quality: 0.9, scale: PAGE_PIXELS / width, backgroundColor });
+            jpegs.push(new Uint8Array(await image.arrayBuffer()));
+        }
+        return new Blob([jpegPdf(jpegs, { title })], { type: 'application/pdf' });
+    } finally {
+        copy.remove();
     }
-    return new Blob([jpegPdf(jpegs, { title })], { type: 'application/pdf' });
 }
 
 /** Saves a file with the browser's own download. */
