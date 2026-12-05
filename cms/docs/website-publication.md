@@ -26,6 +26,8 @@ A previous, unchanged Belgium demo seed is linked to the original article after 
 
 Snapshot builds include unmanaged legacy stories until they are imported. After import, Payload is authoritative for those stories. Legacy-key routes are stable and imported articles retain their numeric routes as aliases. Private revisions and review notes never enter the snapshot. Only media referenced by the published copy is copied, under content-hashed public paths. Withdrawing an article is not a way to erase previously public copies from browser caches.
 
+Published partners that are not hidden enter the snapshot as partners, in page order, with their logos under the same content-hashed cms-media paths. The snapshot has no partners key until the CMS has published partners, so the page keeps its built-in list and the content hash stays as before. The publisher checks that partners.html shows exactly the snapshot partners. Run npm run import:partners once after the migration to bring in the current partners.
+
 ## Jobs and recovery
 
 The durable Payload jobs table coalesces pending website updates. A process lock and exclusive queue prevent concurrent publishers. The worker reconciles current published content and source revision with the active manifest, so a missed hook or interrupted job can be recovered. Retries back off; reconciliation waits five minutes before retrying a repeatedly failed unchanged build. A publisher can request an immediate retry from the dashboard. Raw jobs, internal globals and import mappings are inaccessible through the CMS REST API.

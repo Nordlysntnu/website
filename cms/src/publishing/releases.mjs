@@ -74,8 +74,14 @@ export async function verifyWebsite(out,snapshot,assets) {
       if(alias.post?.id!==post.id)throw new Error('Article alias points to the wrong article.')
     }
   }
+  if(snapshot.partners){
+    // The partners page must show the published partners, in the same order (#175).
+    const page=pageProps(await readFile(path.join(out,'partners.html'),'utf8'))
+    if(!Array.isArray(page.cmsPartners)||JSON.stringify(page.cmsPartners.map(p=>p.id))!==JSON.stringify(snapshot.partners.map(p=>p.id)))
+      throw new Error('The partners page did not consume the CMS snapshot.')
+  }
   for(const asset of assets){
-    if(!/^cms-media\/[a-f0-9]{64}\.(jpg|png|webp)$/.test(asset.path))throw new Error('Invalid public asset path.')
+    if(!/^cms-media\/[a-f0-9]{64}\.(jpg|png|webp|svg|avif)$/.test(asset.path))throw new Error('Invalid public asset path.')
     const bytes=await readFile(path.join(out,asset.path))
     if(createHash('sha256').update(bytes).digest('hex')!==asset.sha256)throw new Error('Published image checksum failed.')
   }

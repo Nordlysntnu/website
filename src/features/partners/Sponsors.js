@@ -1,7 +1,6 @@
 import styles from './styles/Sponsors.module.css';
 import Content from '@shared/components/Content';
 import Sponsor from './Sponsor';
-import Link from 'next/link';
 
 export default function Sponsors({ sponsors, title, dark, platinum }) {
     return (
@@ -11,9 +10,9 @@ export default function Sponsors({ sponsors, title, dark, platinum }) {
             </center>
             <div className={platinum ? styles.platinumContainer : styles.container}>
                 {
-                    Object.keys(sponsors).map((sponsorName, i) => {
+                    sponsors.map((sponsor) => {
                         return (
-                            <Sponsor platinum={platinum ? platinum : false} name={sponsorName} image={sponsors[sponsorName].image} link={sponsors[sponsorName].link} description={sponsors[sponsorName].description} />
+                            <Sponsor key={sponsor.id ?? sponsor.name} platinum={platinum ? platinum : false} name={sponsor.name} image={sponsor.image} link={sponsor.link} description={sponsor.description} />
                         )
                     })
                 }
