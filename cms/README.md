@@ -54,6 +54,12 @@ For an existing local prototype database, stop the server and back it up before 
 
 See docs/production.md, deploy/nordlys-cms.service, deploy/nginx-cms.conf.example and .env.production.example. The templates require inspection of the real VM and are not installed automatically. Runtime configuration rejects public origins in local mode, unsafe production URLs, short production secrets, schema push and data inside the application release. It expects an approved SMTP relay.
 
+## Partners
+
+Administrators manage the website's Partners page under Partners: name, logo (SVG, PNG, JPEG, WebP or AVIF), website, description (shown for Platinum), tier and position in the tier. Tick "Hide from the website" for a past partner instead of deleting it. Edits are drafts until published; publishing rebuilds the website through the same snapshot as the blog. Logos in use cannot be deleted, and SVGs with scripts, links or embedded files are refused.
+
+npm run import:partners imports the partners that were written into src/pages/partners.js (21 shown, 18 earlier partners hidden) once, with their logos. It changes nothing when the CMS already has partners. Until the CMS has published partners, the page keeps its built-in list. Whether the Business group should get its own role for this is still open.
+
 ## Website publication
 
 The separate worker builds a public-only snapshot in private work storage, validates the actual export and image checksums, then atomically switches the active release. Failed builds retain the last active version. A dashboard status and publisher retry button show progress. Durable jobs, coalescing, process locking and reconciliation cover missed requests/restarts. The current release and two previous releases are retained; a verified operator rollback command is included.
@@ -69,6 +75,7 @@ npm run test:runtime
 npm run test:mfa
 npm run test:storage
 npm run test:publication
+npm run test:partners
 npm run test:browser
 npm run typecheck
 npm run build

@@ -13,6 +13,8 @@ import { Posts } from './collections/Posts'
 import { Media } from './collections/Media'
 import { LegacyImports } from './collections/LegacyImports'
 import { PanelAdoptions } from './collections/PanelAdoptions'
+import { Partners } from './collections/Partners'
+import { PartnerLogos } from './collections/PartnerLogos'
 import { WebsitePublication } from './globals/WebsitePublication'
 import { publishWebsiteTask } from './publishing/task'
 import { publicationEndpoints } from './publishing/endpoints'
@@ -40,7 +42,7 @@ export default buildConfig({
       graphics: { Logo: '/components/Logo#Logo', Icon: '/components/Logo#Icon' },
     },
   },
-  collections: [Users, Posts, Media, LegacyImports, PanelAdoptions],
+  collections: [Users, Posts, Media, LegacyImports, PanelAdoptions, Partners, PartnerLogos],
   globals: [WebsitePublication],
   jobs: { tasks: [publishWebsiteTask], enableConcurrencyControl: true, deleteJobOnComplete: false,
     access: { run: () => false, queue: () => false, cancel: () => false } },

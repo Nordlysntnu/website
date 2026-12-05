@@ -72,6 +72,8 @@ export interface Config {
     media: Media;
     'legacy-imports': LegacyImport;
     'panel-adoptions': PanelAdoption;
+    partners: Partner;
+    'partner-logos': PartnerLogo;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -85,6 +87,8 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     'legacy-imports': LegacyImportsSelect<false> | LegacyImportsSelect<true>;
     'panel-adoptions': PanelAdoptionsSelect<false> | PanelAdoptionsSelect<true>;
+    partners: PartnersSelect<false> | PartnersSelect<true>;
+    'partner-logos': PartnerLogosSelect<false> | PartnerLogosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -406,6 +410,63 @@ export interface PanelAdoption {
   createdAt: string;
 }
 /**
+ * The Partners page on the website. Save a draft while you work; the website changes when you publish. Tiers are shown in the order Platinum, Gold, Silver, Bronze, Other, and partners in a tier by position. Tick "Hide from the website" for a past partner instead of deleting it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners".
+ */
+export interface Partner {
+  id: number;
+  /**
+   * Also read aloud for the logo by screen readers.
+   */
+  name: string;
+  /**
+   * SVG, PNG, JPEG, WebP or AVIF. Logos are shown on white, also in dark mode.
+   */
+  logo: number | PartnerLogo;
+  /**
+   * The logo links here, for example https://www.example.no/
+   */
+  link?: string | null;
+  /**
+   * Shown under the logo for Platinum sponsors. Leave an empty line between paragraphs.
+   */
+  description?: string | null;
+  tier: 'platinum' | 'gold' | 'silver' | 'bronze' | 'other';
+  /**
+   * Lower numbers come first. The imported partners are numbered 10, 20, 30…, so 15 goes between the first two.
+   */
+  order: number;
+  /**
+   * For past partners: they stay here with their logo, but leave the website when you publish.
+   */
+  hidden?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Uploaded from a partner. A logo in use by a partner cannot be deleted.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partner-logos".
+ */
+export interface PartnerLogo {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -544,6 +605,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'panel-adoptions';
         value: number | PanelAdoption;
+      } | null)
+    | ({
+        relationTo: 'partners';
+        value: number | Partner;
+      } | null)
+    | ({
+        relationTo: 'partner-logos';
+        value: number | PartnerLogo;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -729,6 +798,39 @@ export interface PanelAdoptionsSelect<T extends boolean = true> {
   client?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners_select".
+ */
+export interface PartnersSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  link?: T;
+  description?: T;
+  tier?: T;
+  order?: T;
+  hidden?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partner-logos_select".
+ */
+export interface PartnerLogosSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

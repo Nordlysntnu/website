@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "setup": "node scripts/setup.mjs && npm run generate && npm run seed && npm run import:legacy",
+    "setup": "node scripts/setup.mjs && npm run generate && npm run seed && npm run import:legacy && npm run import:partners",
     "generate": "payload generate:importmap && payload generate:types",
     "seed": "cross-env NODE_ENV=development CMS_SCHEMA_PUSH=true tsx scripts/seed.ts",
     "schema:sync": "cross-env NODE_ENV=development CMS_SCHEMA_PUSH=true tsx scripts/sync-schema.ts",
@@ -24,6 +24,8 @@
     "restore": "node scripts/restore.mjs",
     "legacy:keys": "tsx scripts/assign-legacy-keys.ts",
     "import:legacy": "tsx scripts/import-legacy.ts",
+    "import:partners": "tsx scripts/import-partners.ts",
+    "test:partners": "tsx --test tests/partners.test.ts",
     "publish:worker": "tsx scripts/publish-worker.ts",
     "publish:once": "tsx scripts/publish-worker.ts --once",
     "test:publication": "tsx --test tests/publication.test.ts",
