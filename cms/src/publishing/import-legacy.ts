@@ -4,6 +4,7 @@ import path from 'node:path'
 import type { Payload } from 'payload'
 import type { Post } from '../payload-types'
 import { legacyKeyFor, legacyProjection, legacyRichText } from '../../../src/features/cms/legacy-posts.mjs'
+import { legacyPhotoAlt } from '../lib/photos'
 import { cmsRuntime } from '../lib/runtime'
 import { hash } from './content'
 import { requestPublication } from './queue'
@@ -49,7 +50,7 @@ export async function importLegacy(payload:Payload,blogs:Blog[],sourceDir:string
         let media=(await payload.find({collection:'media',where:{legacySource:{equals:source}},overrideAccess:true,limit:1})).docs[0]
         if(!media)media=await payload.create({collection:'media',overrideAccess:true,
           context:{legacyImport:true,skipWebsitePublication:true},
-          data:{alt:blog.imageAlts?.[index]||'Nordlys team photo',legacySource:source},
+          data:{alt:blog.imageAlts?.[index]||legacyPhotoAlt,legacySource:source},
           filePath:path.join(sourceDir,'public',url.slice(1))})
         gallery.push({image:media.id})
       }

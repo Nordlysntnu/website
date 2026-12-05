@@ -297,10 +297,20 @@ export interface Media {
   id: number;
   legacySource?: string | null;
   /**
-   * Short description for people using a screen reader.
+   * What is in the photo, in one short sentence, for people using a screen reader. For example: "Three team members lift the solar panel onto the car". Avoid general text like "Nordlys team photo".
    */
   alt: string;
+  /**
+   * Write what is in this photo in the Description field and save. The check updates after saving.
+   */
+  descriptionCheck?: string | null;
   ownerId?: number | null;
+  uploadedBy?: string | null;
+  /**
+   * Published articles, and drafts you can open, that show this photo.
+   */
+  usedIn?: string | null;
+  size?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -664,7 +674,11 @@ export interface PostsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   legacySource?: T;
   alt?: T;
+  descriptionCheck?: T;
   ownerId?: T;
+  uploadedBy?: T;
+  usedIn?: T;
+  size?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
