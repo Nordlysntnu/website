@@ -28,6 +28,8 @@ Snapshot builds include unmanaged legacy stories until they are imported. After 
 
 Published partners that are not hidden enter the snapshot as partners, in page order, with their logos under the same content-hashed cms-media paths. The snapshot has no partners key until the CMS has published partners, so the page keeps its built-in list and the content hash stays as before. The publisher checks that partners.html shows exactly the snapshot partners. Run npm run import:partners once after the migration to bring in the current partners.
 
+Published team projects enter the snapshot as team, newest year first, with the published members they list and web versions of their photos under cms-media. The snapshot has no team key until the CMS has a published project, so the team page keeps its JSON files and the content hash stays as before. The publisher checks that team.html shows exactly the snapshot team. Run npm run import:team once after the migration to bring in the current team.
+
 ## Jobs and recovery
 
 The durable Payload jobs table coalesces pending website updates. A process lock and exclusive queue prevent concurrent publishers. The worker reconciles current published content and source revision with the active manifest, so a missed hook or interrupted job can be recovered. Retries back off; reconciliation waits five minutes before retrying a repeatedly failed unchanged build. A publisher can request an immediate retry from the dashboard. Raw jobs, internal globals and import mappings are inaccessible through the CMS REST API.

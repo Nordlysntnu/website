@@ -51,6 +51,8 @@ jobs:
         run: npm --prefix cms run test:gallery
       - name: Partners tests
         run: npm --prefix cms run test:partners
+      - name: Team tests
+        run: npm --prefix cms run test:team
       - name: CMS production build
         run: npm --prefix cms run build
       - name: Typecheck
