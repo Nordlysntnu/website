@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "setup": "node scripts/setup.mjs && npm run generate && npm run seed && npm run import:legacy && npm run import:partners",
+    "setup": "node scripts/setup.mjs && npm run generate && npm run seed && npm run import:legacy && npm run import:partners && npm run import:team",
     "generate": "payload generate:importmap && payload generate:types",
     "seed": "cross-env NODE_ENV=development CMS_SCHEMA_PUSH=true tsx scripts/seed.ts",
     "schema:sync": "cross-env NODE_ENV=development CMS_SCHEMA_PUSH=true tsx scripts/sync-schema.ts",
@@ -26,6 +26,8 @@
     "import:legacy": "tsx scripts/import-legacy.ts",
     "import:partners": "tsx scripts/import-partners.ts",
     "test:partners": "tsx --test tests/partners.test.ts",
+    "import:team": "tsx scripts/import-team.ts",
+    "test:team": "tsx --test tests/team.test.ts",
     "publish:worker": "tsx scripts/publish-worker.ts",
     "publish:once": "tsx scripts/publish-worker.ts --once",
     "test:publication": "tsx --test tests/publication.test.ts",
@@ -35,7 +37,8 @@
     "2fa:reset": "tsx scripts/reset-2fa.ts",
     "test:mfa": "tsx --test tests/mfa.test.ts",
     "test:adopt": "tsx --test tests/adoptions.test.ts",
-    "vipps:webhook": "tsx scripts/vipps-webhook.ts",
+    "vipps:webhook": "tsx scripts/vipps-webhook.ts"
+,
     "test:schedule": "tsx --test tests/schedule.test.ts",
     "test:photos": "tsx --test tests/photos.test.ts",
     "test:gallery": "tsx --test tests/gallery-migration.test.ts"

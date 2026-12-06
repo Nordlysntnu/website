@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import TeamGroup from './TeamGroup';
-import { projects } from './data/projects';
+import { projects as builtInProjects } from './data/projects';
 import {
   ALL_MEMBERS,
   getGroupMembers,
@@ -52,7 +52,8 @@ const groupDescriptions = {
   //'All active members': <p> </p>
 };
 
-const TeamOverview = () => {
+// projects: the team from the CMS snapshot when the page has it (#174), otherwise the JSON files in data/.
+const TeamOverview = ({ projects = builtInProjects }) => {
   const router = useRouter();
   const project = selectProject(projects, router.query.year, router.query.group);
   const selectedGroup = selectGroup(project, router.query.group);

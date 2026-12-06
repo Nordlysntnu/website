@@ -74,6 +74,9 @@ export interface Config {
     'panel-adoptions': PanelAdoption;
     partners: Partner;
     'partner-logos': PartnerLogo;
+    'team-members': TeamMember;
+    'team-projects': TeamProject;
+    'team-photos': TeamPhoto;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -89,6 +92,9 @@ export interface Config {
     'panel-adoptions': PanelAdoptionsSelect<false> | PanelAdoptionsSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
     'partner-logos': PartnerLogosSelect<false> | PartnerLogosSelect<true>;
+    'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
+    'team-projects': TeamProjectsSelect<false> | TeamProjectsSelect<true>;
+    'team-photos': TeamPhotosSelect<false> | TeamPhotosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -467,6 +473,104 @@ export interface PartnerLogo {
   focalY?: number | null;
 }
 /**
+ * One profile per person, also when they return another year. Roles and groups are set per year under Team projects. Save a draft while you work; the website changes when you publish.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-members".
+ */
+export interface TeamMember {
+  id: number;
+  name: string;
+  /**
+   * A portrait, ideally 4:5. Without one the website shows "Photo coming soon".
+   */
+  photo?: (number | null) | TeamPhoto;
+  email?: string | null;
+  /**
+   * Can be hidden per year under Team projects.
+   */
+  phone?: string | null;
+  /**
+   * For example https://www.linkedin.com/in/name
+   */
+  linkedin?: string | null;
+  /**
+   * Only when the photo needs a credit, for example NTNU.
+   */
+  photoCredit?: string | null;
+  /**
+   * The credit links here.
+   */
+  photoSource?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Portraits for the team page. JPEG, PNG or WebP up to 8 MB; the website gets a photo of at most 1600 px and a grid version of 480 x 600 px. A photo that a member uses cannot be deleted.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-photos".
+ */
+export interface TeamPhoto {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * One per project year. The groups are the menu on the team page, in this order. Members are shown in list order within each group (leaders first); drag rows to change it. Save a draft while you work; the website changes when you publish.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-projects".
+ */
+export interface TeamProject {
+  id: number;
+  year: number;
+  /**
+   * Shown on the page, for example Project 2028.
+   */
+  name: string;
+  /**
+   * The menu on the team page, in this order. "All members" is added by the website. Alumni and Technical advisors get their own tab but are left out of the full list.
+   */
+  groups?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Everyone in this project year, once each. Members without a photo are shown last in their group.
+   */
+  members?:
+    | {
+        member: number | TeamMember;
+        /**
+         * For example Group Leader Software or Electrical Member.
+         */
+        title?: string | null;
+        /**
+         * Write the group names exactly as under Groups, for example Board and Business.
+         */
+        groups: string[];
+        hidePhone?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -613,6 +717,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'partner-logos';
         value: number | PartnerLogo;
+      } | null)
+    | ({
+        relationTo: 'team-members';
+        value: number | TeamMember;
+      } | null)
+    | ({
+        relationTo: 'team-projects';
+        value: number | TeamProject;
+      } | null)
+    | ({
+        relationTo: 'team-photos';
+        value: number | TeamPhoto;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -820,6 +936,65 @@ export interface PartnersSelect<T extends boolean = true> {
  * via the `definition` "partner-logos_select".
  */
 export interface PartnerLogosSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-members_select".
+ */
+export interface TeamMembersSelect<T extends boolean = true> {
+  name?: T;
+  photo?: T;
+  email?: T;
+  phone?: T;
+  linkedin?: T;
+  photoCredit?: T;
+  photoSource?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-projects_select".
+ */
+export interface TeamProjectsSelect<T extends boolean = true> {
+  year?: T;
+  name?: T;
+  groups?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  members?:
+    | T
+    | {
+        member?: T;
+        title?: T;
+        groups?: T;
+        hidePhone?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-photos_select".
+ */
+export interface TeamPhotosSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   url?: T;
