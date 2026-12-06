@@ -8,16 +8,23 @@ import ImageBackBig from '../../public/members/group-photos/compressed/P2026_Gro
 import ImageFrontSmall from '../../public/members/group-photos/compressed/P2026_Group_fun.jpg';
 import ImageBackSmall from '../../public/members/group-photos/compressed/P2026_Group.jpg';
 import styles from '@shared/styles/SubPart1.module.css';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import TeamOverview from "@features/team/TeamOverview";
-import { projects } from "@features/team/data/projects";
+import { projects as builtInProjects } from "@features/team/data/projects";
+import { buildProjects } from "@features/team/teamData.mjs";
+import { readWebsiteTeam } from "@features/team/snapshot-team.mjs";
 
 import DoubleImage from "@features/team/DoubleImage";
 
-const activeGroups = projects[0].groups.filter(group => !["Technical advisors", "Alumni"].includes(group));
-const groupList = new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(activeGroups);
+export async function getStaticProps() {
+    // The published team from the CMS snapshot, or null for the JSON files in data/ (#174).
+    return { props: { cmsTeam: await readWebsiteTeam() } };
+}
 
-export default function Team() {
+export default function Team({ cmsTeam = null }) {
+    const projects = useMemo(() => cmsTeam ? buildProjects(cmsTeam.profiles, cmsTeam.projects) : builtInProjects, [cmsTeam]);
+    const activeGroups = projects[0].groups.filter(group => !["Technical advisors", "Alumni"].includes(group));
+    const groupList = new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(activeGroups);
     const [size, setSize] = useState('big');
     const [imageFront, setImageFront] = useState(ImageFrontBig.src);
     const [imageBack, setImageBack] = useState(ImageBackBig.src);
@@ -52,7 +59,7 @@ export default function Team() {
                 <br />
                 <Link href="/join" className={styles.link}>Apply here</Link>
             </Content>
-            <TeamOverview />
+            <TeamOverview projects={projects} />
             <Content dark={false}>
                 <DoubleImage imageFront={imageFront} imageBack={imageBack} />
             </Content>
