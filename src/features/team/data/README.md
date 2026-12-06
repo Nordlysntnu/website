@@ -1,5 +1,7 @@
 # Team data
 
+The team is moving into the CMS (#174): after `npm run import:team` on the VM, the published team in the CMS is what the website shows, and these files are only the fallback for local builds and builds without a CMS snapshot. Until then, edit them as described below.
+
 Member profiles live in `members.json`. Each project has a separate file in `projects/`, containing its groups, roles and member IDs. The team page uses the selected project's data.
 
 Members awaiting photos use `/members/2027/photo-coming-soon.svg`, a shared neutral silhouette in Nordlys colours with the text "Photo coming soon". Natalie, Yazan, Oskar, Elias Hatleskog and Oliver Vanem currently use it; their names, roles and contacts display normally. Replace their `image` and `fullImage` paths when portraits arrive.

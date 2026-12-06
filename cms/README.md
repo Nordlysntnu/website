@@ -60,6 +60,12 @@ Administrators manage the website's Partners page under Partners: name, logo (SV
 
 npm run import:partners imports the partners that were written into src/pages/partners.js (21 shown, 18 earlier partners hidden) once, with their logos. It changes nothing when the CMS already has partners. Until the CMS has published partners, the page keeps its built-in list. Whether the Business group should get its own role for this is still open.
 
+## Team
+
+Administrators manage the team page under Team. Team members are one profile per person (name, photo, email, phone, LinkedIn and an optional photo credit), kept when they return another year. Team projects are one per year: the groups in menu order, and the members in list order with their title, groups and whether their phone number is hidden that year. Edits are drafts until published; a year is checked when it is published (each person once, only the year's own groups). Photos and members in use cannot be deleted. The website gets a JPEG of at most 1600 px and a 480 x 600 WebP of each photo when it is published.
+
+npm run import:team imports the team from src/features/team/data (142 members, 2025 to 2027) once, with web versions of the photos. It changes nothing when the CMS already has team members or projects. Until the CMS has a published year, the team page keeps the JSON files. Whether publishers should also edit the team is still open.
+
 ## Website publication
 
 The separate worker builds a public-only snapshot in private work storage, validates the actual export and image checksums, then atomically switches the active release. Failed builds retain the last active version. A dashboard status and publisher retry button show progress. Durable jobs, coalescing, process locking and reconciliation cover missed requests/restarts. The current release and two previous releases are retained; a verified operator rollback command is included.
@@ -76,6 +82,7 @@ npm run test:mfa
 npm run test:storage
 npm run test:publication
 npm run test:partners
+npm run test:team
 npm run test:browser
 npm run typecheck
 npm run build

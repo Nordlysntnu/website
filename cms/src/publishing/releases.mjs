@@ -80,6 +80,13 @@ export async function verifyWebsite(out,snapshot,assets) {
     if(!Array.isArray(page.cmsPartners)||JSON.stringify(page.cmsPartners.map(p=>p.id))!==JSON.stringify(snapshot.partners.map(p=>p.id)))
       throw new Error('The partners page did not consume the CMS snapshot.')
   }
+  if(snapshot.team){
+    // The team page must show the published team: the same projects and the same people in the same order (#174).
+    const page=pageProps(await readFile(path.join(out,'team.html'),'utf8'))
+    const shape=team=>JSON.stringify(team.projects.map(p=>[p.year,p.groups,p.members.map(m=>[m.id,m.group])]))+JSON.stringify(team.profiles.map(p=>[p.id,p.image]))
+    if(!page.cmsTeam||!Array.isArray(page.cmsTeam.projects)||!Array.isArray(page.cmsTeam.profiles)||shape(page.cmsTeam)!==shape(snapshot.team))
+      throw new Error('The team page did not consume the CMS snapshot.')
+  }
   for(const asset of assets){
     if(!/^cms-media\/[a-f0-9]{64}\.(jpg|png|webp|svg|avif)$/.test(asset.path))throw new Error('Invalid public asset path.')
     const bytes=await readFile(path.join(out,asset.path))
