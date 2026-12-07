@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import CarPanels from './CarPanels';
 import Givers from './Givers';
+import NameDialog from './NameDialog';
 import { BUNDLES, EMAIL_MAX, MAX_PANELS_PER_ORDER, NAME_MAX, PANELS, cleanEmail, cleanName, pickNearby, priceFor } from './adopt.mjs';
 import { PREVIEW, checkStatus, loadPanels, startCheckout } from './api';
 import { TEXT } from './text.mjs';
@@ -40,6 +41,20 @@ function useVippsButton(enabled) {
     return state;
 }
 
+// Whether the giver chose to show a name (#236), kept in this tab during the trip to Vipps, so the popup about
+// name approval is not shown to someone who kept the name off the car. Unknown (another tab or phone) counts as yes.
+const NAME_CHOICE_KEY = 'adopt-show-name';
+function rememberNameChoice(reference, showName) {
+    try { sessionStorage.setItem(NAME_CHOICE_KEY, JSON.stringify({ reference, showName })); } catch {}
+}
+function choseToShowName(reference) {
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(NAME_CHOICE_KEY) ?? 'null');
+        if (saved?.reference === reference) return saved.showName !== false;
+    } catch {}
+    return true;
+}
+
 export default function AdoptPicker({ text = TEXT.en }) {
     const t = text.picker;
     const router = useRouter();
@@ -59,6 +74,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
     // Messages are kept as keys, so they follow the language switch.
     const [error, setError] = useState(null); // { key, status? }
     const [payment, setPayment] = useState(null); // { state: checking | paid | cancelled | failed | unknown, panels }
+    const [nameDialog, setNameDialog] = useState(false);
     const vippsButton = useVippsButton(!PREVIEW);
 
     const selectedSet = useMemo(() => new Set(selected), [selected]);
@@ -94,6 +110,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
                     const result = await checkStatus(reference);
                     if (result.status !== 'pending') {
                         setPayment({ state: result.status, panels: result.panels, giftTo: result.giftTo, reference });
+                        if (result.status === 'paid' && choseToShowName(reference)) setNameDialog(true);
                         refresh();
                         return;
                     }
@@ -152,7 +169,8 @@ export default function AdoptPicker({ text = TEXT.en }) {
         }
         setSending(true);
         try {
-            const { redirectUrl } = await startCheckout({ panels: selected, name, showName, email: buyerEmail, giftTo: isGift ? giftTo : undefined });
+            const { reference, redirectUrl } = await startCheckout({ panels: selected, name, showName, email: buyerEmail, giftTo: isGift ? giftTo : undefined });
+            rememberNameChoice(reference, showName);
             window.location.assign(redirectUrl);
         } catch (problem) {
             setError({ key: 'request', status: problem.status });
@@ -186,6 +204,8 @@ export default function AdoptPicker({ text = TEXT.en }) {
                     <button type="button" className={styles.link} onClick={() => setPayment(null)}>{t.close}</button>
                 </div>
             )}
+
+            <NameDialog open={nameDialog} cells={payment?.panels?.length ?? 1} text={t.nameDialog} onClose={() => setNameDialog(false)} />
 
             <CarPanels selected={selectedSet} taken={taken} onToggle={toggle} disabled={service === 'loading'} text={text.car} />
 
