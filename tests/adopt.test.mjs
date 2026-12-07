@@ -204,6 +204,9 @@ test('the English and Norwegian texts have the same entries', async () => {
   assert.equal(TEXT.nb.picker.payAmount(1098), 'Gi 1 098 kr med Vipps');
   assert.match(TEXT.nb.picker.paid(['C17']), /^Celle C17 er nå adoptert av deg\. Du finner den/);
   assert.match(TEXT.en.picker.paid(['C17', 'C18']), /^Cells C17, C18 are now adopted by you\./);
+  // The popup after paying says the name waits for approval (#236).
+  assert.match(TEXT.nb.picker.nameDialog.body(1), /står cellen som adoptert, uten navn/);
+  assert.match(TEXT.en.picker.nameDialog.body(3), /the cells show as adopted, without a name/);
   // Every text a visitor can see, with the functions called on sample values; the keys are left out.
   const samples = [[['A1']], [['A1', 'A2']], ['A1', 'Kari'], [1], [5]];
   const texts = value => typeof value === 'string' ? [value]

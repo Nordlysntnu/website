@@ -48,7 +48,7 @@ export const TEXT = {
             chosen: id => `Cell ${id} · your choice`,
             free: id => `Cell ${id} · available`,
             legend: ['Available', 'Your choice', 'Adopted'],
-            pointAt: 'Point at a cell to see who adopted it.',
+            pointAt: 'Point at a cell to see who adopted it. New names show once we have approved them.',
         },
         picker: {
             kr,
@@ -72,19 +72,25 @@ export const TEXT = {
             checking: 'Checking your payment with Vipps …',
             thanks: 'Thank you!',
             paid: ids => ids?.length === 1
-                ? `Cell ${list(ids)} is now adopted by you. You can find it on the car below. If you chose to show your name, it appears once we have checked it.`
-                : `Cells ${list(ids)} are now adopted by you. You can find them on the car below. If you chose to show your name, it appears once we have checked it.`,
+                ? `Cell ${list(ids)} is now adopted by you. You can find it on the car below. If you chose to show your name, it appears once we have approved it.`
+                : `Cells ${list(ids)} are now adopted by you. You can find them on the car below. If you chose to show your name, it appears once we have approved it.`,
             cancelled: 'The payment was cancelled, so the cells are free again. Nothing was charged.',
             failed: 'Something went wrong with the payment. Nothing was charged. Please try again.',
             unknown: 'We could not confirm the payment yet. If Vipps shows it as paid, your cells will appear on the car shortly.',
-            paidGift: (ids, to) => `${ids?.length === 1 ? `Cell ${list(ids)} is` : `Cells ${list(ids)} are`} now adopted as a gift to ${to}. You can find ${ids?.length === 1 ? 'it' : 'them'} on the car below. Download the diploma and give it to them, printed or as a PDF. If you chose to show the name, it appears once we have checked it.`,
+            paidGift: (ids, to) => `${ids?.length === 1 ? `Cell ${list(ids)} is` : `Cells ${list(ids)} are`} now adopted as a gift to ${to}. You can find ${ids?.length === 1 ? 'it' : 'them'} on the car below. Download the diploma and give it to them, printed or as a PDF. If you chose to show the name, it appears once we have approved it.`,
             close: 'Close',
+            // The popup after paying (#236).
+            nameDialog: {
+                title: 'The name shows once we have approved it',
+                body: count => `Someone in Nordlys looks at every name before it goes on the car. Until then the ${count === 1 ? 'cell shows' : 'cells show'} as adopted, without a name. You don't need to do anything, and you can download the diploma right away.`,
+                ok: 'Got it',
+            },
             prices: 'Amounts',
             tiers: { 1: 'Supporter', 5: 'Driver', 10: 'Powerhouse' },
             givers: 'Thank you to our givers',
             adoptedOf: (count, total) => `${count} of ${total} cells are adopted`,
             tierHeading: (name, min) => (min === 1 ? name : `${name} · ${min}+ cells`),
-            unnamed: count => `And ${count} cell${count === 1 ? '' : 's'} adopted without a name shown. Thank you!`,
+            unnamed: count => `And ${count} cell${count === 1 ? '' : 's'} without a name. Some givers keep their name private, and new names show once we have approved them. Thank you!`,
             noGivers: 'No one has adopted a cell yet. Be the first!',
             save: amount => `Save ${kr(amount)}`,
             pick: count => (count === 1 ? 'Pick one for me' : `Pick ${count} for me`),
@@ -198,7 +204,7 @@ export const TEXT = {
             chosen: id => `Celle ${id} · ditt valg`,
             free: id => `Celle ${id} · ledig`,
             legend: ['Ledig', 'Ditt valg', 'Adoptert'],
-            pointAt: 'Pek på en celle for å se hvem som har adoptert den.',
+            pointAt: 'Pek på en celle for å se hvem som har adoptert den. Nye navn vises når vi har godkjent dem.',
         },
         picker: {
             kr,
@@ -222,19 +228,25 @@ export const TEXT = {
             checking: 'Sjekker betalingen med Vipps …',
             thanks: 'Tusen takk!',
             paid: ids => ids?.length === 1
-                ? `Celle ${list(ids)} er nå adoptert av deg. Du finner den på bilen under. Hvis du valgte å vise navnet ditt, vises det når vi har sett over det.`
-                : `Cellene ${list(ids)} er nå adoptert av deg. Du finner dem på bilen under. Hvis du valgte å vise navnet ditt, vises det når vi har sett over det.`,
+                ? `Celle ${list(ids)} er nå adoptert av deg. Du finner den på bilen under. Hvis du valgte å vise navnet ditt, vises det når vi har godkjent det.`
+                : `Cellene ${list(ids)} er nå adoptert av deg. Du finner dem på bilen under. Hvis du valgte å vise navnet ditt, vises det når vi har godkjent det.`,
             cancelled: 'Betalingen ble avbrutt, så cellene er ledige igjen. Ingenting ble trukket.',
             failed: 'Noe gikk galt med betalingen. Ingenting ble trukket. Prøv igjen.',
             unknown: 'Vi kunne ikke bekrefte betalingen ennå. Hvis Vipps viser den som betalt, dukker cellene dine opp på bilen om litt.',
-            paidGift: (ids, to) => `${ids?.length === 1 ? `Celle ${list(ids)}` : `Cellene ${list(ids)}`} er nå adoptert som en gave til ${to}. Du finner ${ids?.length === 1 ? 'den' : 'dem'} på bilen under. Last ned diplomet og gi det bort, på papir eller som PDF. Hvis du valgte å vise navnet, vises det når vi har sett over det.`,
+            paidGift: (ids, to) => `${ids?.length === 1 ? `Celle ${list(ids)}` : `Cellene ${list(ids)}`} er nå adoptert som en gave til ${to}. Du finner ${ids?.length === 1 ? 'den' : 'dem'} på bilen under. Last ned diplomet og gi det bort, på papir eller som PDF. Hvis du valgte å vise navnet, vises det når vi har godkjent det.`,
             close: 'Lukk',
+            // The popup after paying (#236).
+            nameDialog: {
+                title: 'Navnet vises når vi har godkjent det',
+                body: count => `Noen i Nordlys ser over alle navn før de kommer på bilen. Til da står ${count === 1 ? 'cellen' : 'cellene'} som adoptert, uten navn. Du trenger ikke gjøre noe, og diplomet kan du laste ned med en gang.`,
+                ok: 'Skjønner',
+            },
             prices: 'Beløp',
             tiers: { 1: 'Støttespiller', 5: 'Pådriver', 10: 'Kraftstasjon' },
             givers: 'Takk til giverne våre',
             adoptedOf: (count, total) => `${count} av ${total} celler er adoptert`,
             tierHeading: (name, min) => (min === 1 ? name : `${name} · ${min}+ celler`),
-            unnamed: count => `Og ${count} celle${count === 1 ? '' : 'r'} adoptert uten at navnet vises. Takk!`,
+            unnamed: count => `Og ${count} celle${count === 1 ? '' : 'r'} uten navn. Noen vil ikke vise navnet sitt, og nye navn kommer når vi har godkjent dem. Takk!`,
             noGivers: 'Ingen har adoptert en celle ennå. Bli den første!',
             save: amount => `Spar ${kr(amount)}`,
             pick: count => (count === 1 ? 'Velg én for meg' : `Velg ${count} for meg`),
