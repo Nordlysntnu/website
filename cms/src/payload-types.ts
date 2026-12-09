@@ -359,6 +359,10 @@ export interface PanelAdoption {
   id: number;
   reference: string;
   status: 'pending' | 'authorized' | 'paid' | 'cancelled' | 'failed';
+  /**
+   * Card: the giver had no Vipps app and paid with Visa or Mastercard on the Vipps card page. Both kinds are refunded in the Vipps business portal.
+   */
+  paymentMethod?: ('wallet' | 'card') | null;
   panels:
     | {
         [k: string]: unknown;
@@ -897,6 +901,7 @@ export interface LegacyImportsSelect<T extends boolean = true> {
 export interface PanelAdoptionsSelect<T extends boolean = true> {
   reference?: T;
   status?: T;
+  paymentMethod?: T;
   panels?: T;
   panelCount?: T;
   amount?: T;

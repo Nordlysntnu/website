@@ -3,7 +3,7 @@ import {
   AdoptError, adoptWebsiteURL, clientKey, diplomaFor, publicPanels, settleStale, startCheckout, syncAdoption,
   type Adoption, type AdoptionStore,
 } from './adoptions'
-import { mockVipps, verifyWebhook, vippsClient, vippsConfig, type Vipps, type VippsConfig } from './vipps'
+import { cardPaymentsOn, mockVipps, verifyWebhook, vippsClient, vippsConfig, type Vipps, type VippsConfig } from './vipps'
 
 const collection = 'panel-adoptions'
 const websiteURL = () => adoptWebsiteURL()
@@ -96,7 +96,8 @@ export const adoptionEndpoints: Endpoint[] = [
       const active = vippsFor(req)
       if (active) await settleStale(store, active.vipps)
       // gifts: this CMS stores a recipient (#204), so the website may offer "This is a gift".
-      return reply(req, { open: Boolean(active), gifts: true, taken: await publicPanels(store) })
+      // card: the website may show "Pay by card" (#238). VIPPS_CARD=off hides it without a deploy.
+      return reply(req, { open: Boolean(active), gifts: true, card: cardPaymentsOn(active?.config ?? null), taken: await publicPanels(store) })
     } catch (error) { return failure(req, error) }
   } },
 
@@ -110,7 +111,7 @@ export const adoptionEndpoints: Endpoint[] = [
       if (text.length > 10_000) throw new AdoptError('The request is too large.', 413)
       let body: unknown
       try { body = JSON.parse(text) } catch { throw new AdoptError('Invalid request.', 400) }
-      const result = await startCheckout({ store: payloadStore(req), vipps: active.vipps, body, client, websiteURL: websiteURL() })
+      const result = await startCheckout({ store: payloadStore(req), vipps: active.vipps, body, client, websiteURL: websiteURL(), cards: cardPaymentsOn(active.config) })
       return reply(req, result, 201)
     } catch (error) { return failure(req, error) }
   } },

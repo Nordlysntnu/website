@@ -10,7 +10,7 @@ export const PanelAdoptions: CollectionConfig = {
   labels: { singular: 'Cell adoption', plural: 'Cell adoptions' },
   admin: {
     useAsTitle: 'reference',
-    defaultColumns: ['displayName', 'giftTo', 'nameReview', 'nameFlags', 'status', 'panelCount', 'amount', 'createdAt'],
+    defaultColumns: ['displayName', 'giftTo', 'nameReview', 'nameFlags', 'status', 'panelCount', 'amount', 'paymentMethod', 'createdAt'],
     description: 'Solar cells adopted on the website. Vipps updates the status automatically. Every giver writes a name, which goes to the finance sheet with the payment. When the cells are a gift, "Gift for" holds the recipient: that name is shown on the car and the diploma, and the giver\'s name stays in the accounts. The name is shown on the website only if the giver ticked "Show name on the car" and you set "Name review" to Approved. Choose Hidden for names that are rude, a company or an ad; the cells stay adopted without a name. The terms (/terms, section 2) promise the money back when we refuse a name: refund the payment in the Vipps business portal. The dashboard links to the names waiting for review. To approve several at once, tick them in the list and use Edit.',
     hidden: ({ user }) => !isAdministrator(user as Parameters<typeof isAdministrator>[0]),
   },
@@ -42,6 +42,13 @@ export const PanelAdoptions: CollectionConfig = {
         { label: 'Cancelled', value: 'cancelled' },
         { label: 'Failed', value: 'failed' },
       ] },
+    // How the giver paid (#238). Every adoption before card payment was through the Vipps app.
+    { name: 'paymentMethod', label: 'Paid with', type: 'select', defaultValue: 'wallet', access: serverOnly,
+      options: [
+        { label: 'Vipps app', value: 'wallet' },
+        { label: 'Card', value: 'card' },
+      ],
+      admin: { readOnly: true, description: 'Card: the giver had no Vipps app and paid with Visa or Mastercard on the Vipps card page. Both kinds are refunded in the Vipps business portal.' } },
     { name: 'panels', label: 'Cells', type: 'json', required: true, access: serverOnly, admin: { readOnly: true } },
     { name: 'panelCount', label: 'Number of cells', type: 'number', required: true, access: serverOnly, admin: { readOnly: true } },
     { name: 'amount', type: 'number', required: true, access: serverOnly, admin: { readOnly: true, description: 'Whole kroner.' } },
