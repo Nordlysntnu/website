@@ -48,12 +48,20 @@
     -webkit-text-fill-color: currentColor;
 }
 
-/* Page 1: the certificate */
+/* Page 1: the certificate. Palatino on a Mac or an iPhone has taller lines than Palatino Linotype on
+   Windows, so the line height is fixed: the page then has the same layout on every device (#244). */
 .certificate {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
+    line-height: 1.35;
+}
+
+/* Nothing on the certificate shrinks when space is short. The name and the giver could otherwise be
+   squeezed to half their height and cut through by the line under them (#244). */
+.certificate > * {
+    flex-shrink: 0;
 }
 
 .donor {
@@ -104,7 +112,11 @@
     font-size: 5cqw;
     line-height: 1.15;
     white-space: nowrap;
+    /* A long name is cut at the end with an ellipsis, but letters are never cut at the top or bottom
+       (#244). Browsers without overflow: clip keep hidden. */
     overflow: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
     text-overflow: ellipsis;
 }
 
@@ -137,6 +149,8 @@
     letter-spacing: 0.02em;
     white-space: nowrap;
     overflow: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
     text-overflow: ellipsis;
 }
 

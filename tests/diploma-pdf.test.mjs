@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { A4_LANDSCAPE, jpegPdf, jpegSize, pdfFileName } from '../src/features/adopt/diploma-pdf.mjs';
 import { TEXT } from '../src/features/adopt/text.mjs';
@@ -62,4 +63,23 @@ test('the download button explains the PDF and the print fallback in both langua
     }
     assert.equal(TEXT.nb.diploma.downloadHint, 'To liggende A4-sider, klare til utskrift.');
     assert.match(TEXT.nb.diploma.printHint, /Lagre som PDF/);
+});
+
+test('the certificate has the same layout with any Palatino, and names are never cut top or bottom (#244)', () => {
+    const css = readFileSync(new URL('../src/features/adopt/styles/Diploma.module.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    // The declarations of the rule that starts a line with exactly this selector.
+    const rule = selector => {
+        const start = css.indexOf(`\n${selector} {\n`);
+        assert.ok(start >= 0, selector);
+        return css.slice(start, css.indexOf('}', start));
+    };
+    // A fixed line height, so a Palatino with taller lines (Mac, iPhone) does not make the page run out of room.
+    assert.match(rule('.certificate'), /line-height: 1\.35;/);
+    // Nothing shrinks: the name and the giver could otherwise be squeezed under their text.
+    assert.match(rule('.certificate > *'), /flex-shrink: 0;/);
+    for (const selector of ['.name', '.giver']) {
+        const body = rule(selector);
+        assert.match(body, /overflow-x: clip;\s*overflow-y: visible;/, selector);
+        assert.match(body, /text-overflow: ellipsis;/, selector);
+    }
 });
