@@ -260,5 +260,5 @@ export function giversFrom(taken) {
 export function supportersFrom(donors) {
     const list = donors ?? [];
     const names = [...new Set(list.map(donor => donor.name).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'nb'));
-    return { count: list.length, names };
+    return { count: list.length, names, unnamed: list.filter(donor => !donor.name).length };
 }

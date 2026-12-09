@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BODY_POINTS, BUNDLES, CANOPY, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cellArea, cleanEmail, cleanName, GIVER_HUES, giverColor, giversFrom, pickNearby, priceFor, tierFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
+import { BODY_POINTS, BUNDLES, CANOPY, DONATION, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cellArea, cleanEmail, cleanName, donationProblem, GIVER_HUES, giverColor, giversFrom, parseKroner, pickNearby, priceFor, supportersFrom, tierFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
 import { DIRECTIONS, neighbour } from '../src/features/adopt/keyboard.mjs';
 import { TEXT as ADOPT_TEXT } from '../src/features/adopt/text.mjs';
 
@@ -120,6 +120,50 @@ test('bundles have names, and the thank-you list groups approved names by gift',
   assert.deepEqual(giversFrom(taken), { adopted: 7, givers: [{ name: 'Kari', cells: 5, color: 'hsl(63, 70%, 62%)' }, { name: 'Can Arif Oraz', cells: 1, color: null }], unnamed: 1 },
     'held cells are not counted, names waiting for review are only counted');
   assert.deepEqual(giversFrom([]), { adopted: 0, givers: [], unnamed: 0 });
+});
+
+test('a gift without a cell is whole kroner from 100 to 20 000, with presets inside the limits (#240)', () => {
+  assert.deepEqual(DONATION, { min: 100, max: 20000, presets: [100, 250, 500, 1000] });
+  for (const amount of [100, 250, 1000, 19999, 20000]) assert.equal(donationProblem(amount), null, String(amount));
+  for (const amount of [99, 0, -100, 20001, 150.5, NaN, Infinity, '250', null, undefined, [250]]) {
+    assert.ok(donationProblem(amount), String(amount));
+  }
+  assert.ok(DONATION.presets.every(amount => donationProblem(amount) === null));
+  assert.match(donationProblem(99), /100/);
+  assert.match(donationProblem(150.5), /whole/);
+  // What people type: spaces and "kr" are fine, decimals and other text are not.
+  for (const [typed, amount] of [['250', 250], [' 1 000 ', 1000], ['1 000', 1000], ['300 kr', 300], ['300kr', 300], ['500,-', 500], ['0100', 100]]) {
+    assert.equal(parseKroner(typed), amount, typed);
+  }
+  for (const typed of ['', ' ', '250,50', '250.5', '-100', '1e3', 'hundre', 'kr', undefined]) assert.ok(Number.isNaN(parseKroner(typed)), String(typed));
+});
+
+test('gifts without a cell have their own list and do not count as cells (#240)', () => {
+  const taken = [{ id: 'T3', name: 'Kari', held: false }];
+  const donors = [{ name: 'Ola' }, { name: null }, { name: 'Ærlig Åse' }, { name: 'Ola' }, { name: null }];
+  assert.deepEqual(supportersFrom(donors), { count: 5, names: ['Ola', 'Ærlig Åse'], unnamed: 2 }, 'each name once, in Norwegian order; every gift counted');
+  assert.deepEqual(supportersFrom(undefined), { count: 0, names: [], unnamed: 0 });
+  assert.equal(giversFrom(taken).adopted, 1, 'the cell count only counts cells');
+  for (const language of ['en', 'nb']) {
+    const t = ADOPT_TEXT[language].picker;
+    assert.match(t.adoptedOf(1, PANELS.length), /342/);
+    assert.doesNotMatch(t.andDonations(3), /342/);
+  }
+  assert.equal(ADOPT_TEXT.nb.picker.supporters, 'Støttespillere uten celle');
+  assert.equal(ADOPT_TEXT.en.picker.supporters, 'Supporters without a cell');
+  assert.equal(ADOPT_TEXT.nb.picker.andDonations(1), 'og 1 gave uten celle');
+  assert.equal(ADOPT_TEXT.en.picker.andDonations(3), 'and 3 gifts without a cell');
+  assert.equal(ADOPT_TEXT.nb.picker.donation.heading, 'Vil du ikke ha en celle? Gi et valgfritt beløp');
+  assert.equal(ADOPT_TEXT.en.picker.donation.heading, 'Don’t want a cell? Give an amount of your choice');
+  assert.equal(ADOPT_TEXT.nb.picker.donation.paid(1000), `Gaven din på ${ADOPT_TEXT.nb.picker.kr(1000)} har kommet fram. Hvis du valgte å vise navnet ditt, kommer det på takkelisten når vi har godkjent det.`);
+  for (const language of ['en', 'nb']) {
+    const d = ADOPT_TEXT[language].picker.donation;
+    assert.match(d.range(100, 20000), /100 kr.*20\s000 kr/);
+    assert.match(d.lead(100), /100 kr/);
+    for (const text of [d.paid(250), d.cancelled, d.unknown, ADOPT_TEXT[language].picker.nameDialog.donationBody]) {
+      assert.doesNotMatch(text, /diplom|celle |cell is|cells are/i, 'no diploma or cells promised for a gift without a cell');
+    }
+  }
 });
 
 test('panel choices and names from buyers are checked', () => {
