@@ -64,6 +64,8 @@ function doPost(e) {
         amount: Number(row.amount) || 0, count: Number(row.panelCount) || 0, panels: clean(row.panels),
         // The Vipps app, or a card on the Vipps card page (#238). Rows from an older CMS have no method.
         method: row.method === 'card' ? 'Kort' : 'Vipps',
+        // An amount of the giver's own choice, without a cell (#240). Rows from an older CMS have no kind.
+        donation: row.kind === 'donation',
       };
       const values = new Array(sheet.getLastColumn()).fill('');
       values[column('Betalt') - 1] = isNaN(paid) ? '' : paid;
@@ -72,7 +74,7 @@ function doPost(e) {
       values[column('E-post') - 1] = entry.email;
       values[column('Beløp (kr)') - 1] = entry.amount;
       values[column('Antall celler') - 1] = entry.count;
-      values[column('Celler') - 1] = entry.panels;
+      values[column('Celler') - 1] = entry.donation ? 'Uten celle (valgfritt beløp)' : entry.panels;
       values[column('Betalt med') - 1] = entry.method;
       sheet.appendRow(values);
       sheet.getRange(sheet.getLastRow(), column('Betalt')).setNumberFormat('dd.mm.yyyy hh:mm');
@@ -88,12 +90,12 @@ function doPost(e) {
     const total = added.reduce((sum, row) => sum + row.amount, 0);
     const lines = added.map(row => [
       Utilities.formatDate(row.paid, TIME_ZONE, 'dd.MM.yyyy HH:mm'), row.name || '(uten navn)', row.amount + ' kr (' + row.method.toLowerCase() + ')',
-      row.count + ' celle' + (row.count === 1 ? '' : 'r') + ' (' + row.panels + ')', row.reference,
+      row.donation ? 'uten celle' : row.count + ' celle' + (row.count === 1 ? '' : 'r') + ' (' + row.panels + ')', row.reference,
     ].join('  ·  '));
     MailApp.sendEmail({
       to: email,
       subject: 'Ny adopsjon: ' + total + ' kr (' + added.length + (added.length === 1 ? ' betaling' : ' betalinger') + ')',
-      body: 'Nye gaver via «Adopter en solcelle» (Vipps-appen eller kort):\n\n' + lines.join('\n') +
+      body: 'Nye gaver via «Adopter en solcelle», med celler eller et valgfritt beløp (Vipps-appen eller kort):\n\n' + lines.join('\n') +
         '\n\nRadene ligger i fanen «' + SHEET_NAME + '»: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl() +
         '\n\nBeløpene er brutto. Vipps-gebyret og utbetalingen står i oppgjørsrapporten i Vipps-portalen (Rapporter).',
     });
