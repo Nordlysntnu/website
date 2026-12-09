@@ -3,7 +3,7 @@ import Content from '@shared/components/Content';
 import Layout from '@shared/components/Layout';
 import PageHeader from '@shared/components/PageHeader';
 import { ORGANIZATION } from '@features/ui/organization';
-import { BUNDLES } from '@features/adopt/adopt.mjs';
+import { BUNDLES, DONATION } from '@features/adopt/adopt.mjs';
 import PageHead from '@features/seo/PageHead';
 import styles from '@features/legal/styles/Terms.module.css';
 
@@ -27,8 +27,9 @@ export default function Terms() {
                         <p className={styles.eyebrow}>Adopt a solar cell</p>
                         <h2 className={styles.title}>Terms and privacy</h2>
                         <p className={styles.lead}>
-                            When you adopt solar cells on our car at <Link href="/adopt">nordlysntnu.no/adopt</Link>, you give
-                            a gift to {ORGANIZATION.name}. These terms explain how it works. Updated {UPDATED}.
+                            When you adopt solar cells on our car at <Link href="/adopt">nordlysntnu.no/adopt</Link>, or give an
+                            amount of your own choice there, you give a gift to {ORGANIZATION.name}. These terms explain how it
+                            works. Updated {UPDATED}.
                         </p>
 
                         <section>
@@ -59,6 +60,11 @@ export default function Terms() {
                                 name, and their name is the one shown on the cells if you choose to show it. You are still the giver.
                             </p>
                             <p>
+                                If you do not want a cell, you can give an amount of your own choice instead. Then no cell is marked
+                                and there is no diploma. As a thank-you, your name is shown in the thank-you list on the adopt page,
+                                under the supporters without a cell, if you choose to show it.
+                            </p>
+                            <p>
                                 We can refuse or remove a name that is offensive, advertises something or belongs to someone else.
                                 If we do, we give you your money back. Companies that want to be seen as sponsors can contact us
                                 about a sponsorship agreement instead.
@@ -69,7 +75,9 @@ export default function Terms() {
                             <h3>3. Amounts and payment</h3>
                             <p>
                                 The amounts are {BUNDLES.map(bundle => `${kr(bundle.price)} for ${bundle.panels} cell${bundle.panels === 1 ? '' : 's'}`).join(', ')}.
-                                Larger gifts get the lowest combination. The amount shown before you pay is the total, with no fees.
+                                Larger gifts get the lowest combination. A gift without a cell is the amount you choose, in whole
+                                kroner, from {kr(DONATION.min)} to {kr(DONATION.max)}. The amount shown before you pay is the total,
+                                with no fees.
                             </p>
                             <p>
                                 You pay with Vipps. The amount is charged when you approve the payment in the Vipps app, and Vipps
@@ -84,7 +92,8 @@ export default function Terms() {
                             <h3>4. After you give</h3>
                             <p>
                                 Your cells are marked as adopted on the page as soon as Vipps confirms the payment, usually within
-                                a minute. Nothing is sent by post.
+                                a minute. A gift without a cell is counted in the thank-you list at the same time. Nothing is sent
+                                by post.
                             </p>
                         </section>
 
@@ -92,10 +101,11 @@ export default function Terms() {
                             <h3>5. Changing your mind</h3>
                             <p>
                                 The right of withdrawal in the Norwegian Cancellation Act (angrerettloven) applies to purchases, not
-                                to gifts. You can still change your mind within 14 days after you paid. Send us an email at {email} with
-                                the cell numbers or the Vipps receipt.
+                                to gifts. You can still change your mind within 14 days after you paid, also for a gift without a
+                                cell. Send us an email at {email} with the cell numbers, or the amount and date of a gift without a
+                                cell, or the Vipps receipt.
                             </p>
-                            <p>We refund the full amount to you through Vipps, to the card or account you paid with, within 14 days after we hear from you, and remove your name from the cells.</p>
+                            <p>We refund the full amount to you through Vipps, to the card or account you paid with, within 14 days after we hear from you, and remove your name from the cells or the thank-you list.</p>
                         </section>
 
                         <section>
@@ -124,7 +134,7 @@ export default function Terms() {
                             <h3>9. Privacy</h3>
                             <p>{ORGANIZATION.name} is responsible for the personal data in an adoption. We store:</p>
                             <ul>
-                                <li>the cells you adopted, the amount and when you paid;</li>
+                                <li>the cells you adopted (none for a gift without a cell), the amount and when you paid;</li>
                                 <li>your name, which we need for our accounts. It is public on the adopt page only if you choose to show it;</li>
                                 <li>
                                     the name of the person you give the cells to, if you adopt them as a gift. It is on the diploma,

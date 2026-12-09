@@ -12,6 +12,26 @@ export const HOLD_MINUTES = 15; // A chosen panel is held this long while the bu
 export const NAME_MAX = 40;
 export const EMAIL_MAX = 254;
 
+// A gift of an amount of the giver's own choice, without a cell (#240). Whole kroner. The minimum is
+// the price of one cell; bigger gifts than the maximum go through us (a sponsorship or a bank transfer).
+export const DONATION = { min: 100, max: 20000, presets: [100, 250, 500, 1000] };
+
+// Checks a chosen amount. Returns null when it is fine, otherwise the problem (in English, for the CMS).
+export function donationProblem(amount, limits = DONATION) {
+    if (typeof amount !== 'number' || !Number.isFinite(amount)) return 'Choose an amount.';
+    if (!Number.isInteger(amount)) return 'Give whole kroner.';
+    if (amount < limits.min) return `The smallest gift is ${limits.min} kr.`;
+    if (amount > limits.max) return `The biggest gift here is ${limits.max} kr. For more, please contact us.`;
+    return null;
+}
+
+// What the giver typed in the amount field: whole kroner, spaces allowed ("1 000"). NaN when it is not
+// a whole number, so the page can say so.
+export function parseKroner(text) {
+    const plain = String(text ?? '').replace(/[\s  ]/g, '').replace(/(kr|,-|\.-)$/i, '');
+    return /^\d{1,9}$/.test(plain) ? Number(plain) : NaN;
+}
+
 const single = BUNDLES.find(bundle => bundle.panels === 1).price;
 
 // Cheapest combination of bundles for exactly `count` panels.
@@ -232,4 +252,13 @@ export function giversFrom(taken) {
     }
     const givers = [...byName.values()].sort((a, b) => b.cells - a.cells || a.name.localeCompare(b.name, 'nb'));
     return { adopted: paid.length, givers, unnamed: paid.filter(cell => !cell.name).length };
+}
+
+// Gifts without a cell (#240) have their own part of the thank-you list. The CMS sends one entry per paid
+// gift, with the name only when it is approved and shown; the amounts are not public. Each name once,
+// in alphabetical order; every gift is counted.
+export function supportersFrom(donors) {
+    const list = donors ?? [];
+    const names = [...new Set(list.map(donor => donor.name).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'nb'));
+    return { count: list.length, names, unnamed: list.filter(donor => !donor.name).length };
 }

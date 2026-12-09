@@ -2,10 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import CarPanels from './CarPanels';
+import Donation from './Donation';
 import Givers from './Givers';
 import NameDialog from './NameDialog';
-import { BUNDLES, EMAIL_MAX, MAX_PANELS_PER_ORDER, NAME_MAX, PANELS, cleanEmail, cleanName, pickNearby, priceFor } from './adopt.mjs';
+import PayButtons from './PayButtons';
+import { BUNDLES, DONATION, EMAIL_MAX, MAX_PANELS_PER_ORDER, NAME_MAX, PANELS, cleanEmail, cleanName, pickNearby, priceFor } from './adopt.mjs';
 import { PREVIEW, checkStatus, loadPanels, startCheckout } from './api';
+import { rememberCheckout, rememberedCheckout } from './checkout-memory';
 import { TEXT } from './text.mjs';
 import styles from './styles/AdoptPicker.module.css';
 
@@ -41,19 +44,12 @@ function useVippsButton(enabled) {
     return state;
 }
 
-// Whether the giver chose to show a name (#236), kept in this tab during the trip to Vipps, so the popup about
-// name approval is not shown to someone who kept the name off the car. Unknown (another tab or phone) counts as yes.
-const NAME_CHOICE_KEY = 'adopt-show-name';
-function rememberNameChoice(reference, showName) {
-    try { sessionStorage.setItem(NAME_CHOICE_KEY, JSON.stringify({ reference, showName })); } catch {}
-}
-function choseToShowName(reference) {
-    try {
-        const saved = JSON.parse(sessionStorage.getItem(NAME_CHOICE_KEY) ?? 'null');
-        if (saved?.reference === reference) return saved.showName !== false;
-    } catch {}
-    return true;
-}
+// The popup about name approval (#236) is not shown to someone who kept the name private. Unknown (another tab
+// or phone) counts as shown.
+const choseToShowName = reference => rememberedCheckout(reference)?.showName !== false;
+
+// The limits a CMS that takes gifts without a cell (#240) sends; null from an older CMS, which hides the box.
+const donationLimits = value => (value && Number.isInteger(value.min) && Number.isInteger(value.max) && value.min <= value.max ? value : null);
 
 export default function AdoptPicker({ text = TEXT.en }) {
     const t = text.picker;
@@ -72,10 +68,13 @@ export default function AdoptPicker({ text = TEXT.en }) {
     const [email, setEmail] = useState('');
     // "Pay by card" (#238), for givers without the Vipps app. Shown only when the CMS says card payment is on.
     const [card, setCard] = useState(false);
+    // "Give an amount of your choice" (#240): the CMS's limits, and the paid gifts for the thank-you list.
+    const [donations, setDonations] = useState(null);
+    const [donors, setDonors] = useState([]);
     const [sending, setSending] = useState(null); // null, or the method being opened: wallet | card
     // Messages are kept as keys, so they follow the language switch.
     const [error, setError] = useState(null); // { key, status? }
-    const [payment, setPayment] = useState(null); // { state: checking | paid | cancelled | failed | unknown, panels }
+    const [payment, setPayment] = useState(null); // { state: checking | paid | cancelled | failed | unknown, panels, giftTo?, donation? }
     const [nameDialog, setNameDialog] = useState(false);
     const vippsButton = useVippsButton(!PREVIEW);
 
@@ -86,11 +85,13 @@ export default function AdoptPicker({ text = TEXT.en }) {
     const isGift = gifts && gift;
 
     async function refresh() {
-        if (PREVIEW) { setService('preview'); setGifts(true); setCard(true); return; }
+        if (PREVIEW) { setService('preview'); setGifts(true); setCard(true); setDonations(DONATION); return; }
         try {
             const data = await loadPanels();
             setGifts(data.gifts === true);
             setCard(data.card === true);
+            setDonations(donationLimits(data.donations));
+            setDonors(Array.isArray(data.donors) ? data.donors : []);
             setTaken(new Map(data.taken.map(panel => [panel.id, panel])));
             setSelected(current => current.filter(id => !data.taken.some(panel => panel.id === id)));
             setService(data.open ? 'open' : 'closed');
@@ -112,7 +113,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
                 try {
                     const result = await checkStatus(reference);
                     if (result.status !== 'pending') {
-                        setPayment({ state: result.status, panels: result.panels, giftTo: result.giftTo, reference });
+                        setPayment({ state: result.status, panels: result.panels, giftTo: result.giftTo, donation: result.donation, reference });
                         if (result.status === 'paid' && choseToShowName(reference)) setNameDialog(true);
                         refresh();
                         return;
@@ -122,7 +123,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
                 }
                 await new Promise(resolve => setTimeout(resolve, 2000));
             }
-            if (!stopped) setPayment({ state: 'unknown' });
+            if (!stopped) setPayment({ state: 'unknown', donation: rememberedCheckout(reference)?.donation });
         })();
         router.replace('/adopt', undefined, { shallow: true, scroll: false });
         return () => { stopped = true; };
@@ -174,7 +175,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
         setSending(method);
         try {
             const { reference, redirectUrl } = await startCheckout({ panels: selected, name, showName, email: buyerEmail, giftTo: isGift ? giftTo : undefined, method });
-            rememberNameChoice(reference, showName);
+            rememberCheckout(reference, { showName });
             window.location.assign(redirectUrl);
         } catch (problem) {
             setError({ key: 'request', status: problem.status });
@@ -188,14 +189,20 @@ export default function AdoptPicker({ text = TEXT.en }) {
         : error.key === 'request' ? t.errors[error.status] ?? t.status.offline
         : t[error.key];
     const statusText = service === 'open' ? '' : t.status[service];
-    const canPay = !sending && selected.length > 0 && ['open', 'preview'].includes(service);
 
     return (
         <div className={styles.container}>
             {payment && (
                 <div className={`${styles.result} ${payment.state === 'paid' ? styles.resultPaid : ''}`} role="status">
                     {payment.state === 'checking' && <p>{t.checking}</p>}
-                    {payment.state === 'paid' && (
+                    {payment.state === 'paid' && payment.donation && (
+                        // A gift without a cell (#240) has no diploma.
+                        <>
+                            <h3 className={styles.resultTitle}>{t.thanks}</h3>
+                            <p>{t.donation.paid(payment.donation)}</p>
+                        </>
+                    )}
+                    {payment.state === 'paid' && !payment.donation && (
                         <>
                             <h3 className={styles.resultTitle}>{t.thanks}</h3>
                             <p>{payment.giftTo ? t.paidGift(payment.panels, payment.giftTo) : t.paid(payment.panels)}</p>
@@ -205,12 +212,17 @@ export default function AdoptPicker({ text = TEXT.en }) {
                             </Link>
                         </>
                     )}
-                    {['cancelled', 'failed', 'unknown'].includes(payment.state) && <p>{t[payment.state]}</p>}
+                    {['cancelled', 'failed', 'unknown'].includes(payment.state) && <p>{(payment.donation && t.donation[payment.state]) || t[payment.state]}</p>}
                     <button type="button" className={styles.link} onClick={() => setPayment(null)}>{t.close}</button>
                 </div>
             )}
 
-            <NameDialog open={nameDialog} cells={payment?.panels?.length ?? 1} text={t.nameDialog} onClose={() => setNameDialog(false)} />
+            <NameDialog
+                open={nameDialog}
+                body={payment?.donation ? t.nameDialog.donationBody : t.nameDialog.body(payment?.panels?.length ?? 1)}
+                text={t.nameDialog}
+                onClose={() => setNameDialog(false)}
+            />
 
             <CarPanels selected={selectedSet} taken={taken} onToggle={toggle} disabled={service === 'loading'} text={text.car} />
 
@@ -339,33 +351,12 @@ export default function AdoptPicker({ text = TEXT.en }) {
                     />
                     <p className={styles.hint}>{t.emailHint}</p>
 
-                    {/* Vipps' own button when it can be used (their brand rules); a plain fallback if their script is blocked. */}
-                    {sending ? <p className={styles.payState}>{sending === 'card' ? t.openingCard : t.opening}</p>
+                    {sending ? <PayButtons text={text} sending={sending} />
                         : selected.length === 0 ? <p className={styles.payState}>{t.choosePanels}</p>
                         // Closed, offline or still loading: the status line below says why there is no button.
-                        : !['open', 'preview'].includes(service) ? null
-                        // The component has its own <button> inside, so keyboard and screen readers work without extra roles.
-                        : vippsButton === 'ready' ? <div className={styles.vippsOfficial}>
-                            <vipps-mobilepay-button brand="vipps" language={text === TEXT.nb ? 'no' : 'en'} verb="donate" stretched="true" rounded="true" onClick={() => pay('wallet')} />
-                        </div>
-                        : vippsButton === 'loading' ? <div className={styles.vippsOfficial} style={{ minHeight: 44 }} aria-busy="true" />
-                        : <button type="button" className={styles.vipps} onClick={() => pay('wallet')}>
-                            {t.payAmount(price.total)}
-                        </button>}
-                    {/* Secondary to Vipps' own button, which stays the main way to give. Vipps' card page takes Visa and Mastercard. */}
-                    {canPay && card && (
-                        <>
-                            <button type="button" className={styles.cardPay} onClick={() => pay('card')} aria-describedby="adopt-card-hint">
-                                <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true" focusable="false">
-                                    <rect x="1" y="1" width="20" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                                    <path d="M1 5.5h20" stroke="currentColor" strokeWidth="2.2" />
-                                    <path d="M4.5 11h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                                </svg>
-                                {t.payCard}
-                            </button>
-                            <p id="adopt-card-hint" className={`${styles.hint} ${styles.cardHint}`}>{t.cardHint}</p>
-                        </>
-                    )}
+                        : ['open', 'preview'].includes(service) && (
+                            <PayButtons text={text} vippsButton={vippsButton} total={price.total} card={card} onPay={pay} hintId="adopt-card-hint" />
+                        )}
                     <div aria-live="polite">
                         {errorText && <p className={styles.error}>{errorText}</p>}
                         {notice && <p className={styles.notice}>{t[notice]}</p>}
@@ -378,8 +369,13 @@ export default function AdoptPicker({ text = TEXT.en }) {
                 </section>
             </div>
 
+            {/* An amount without a cell (#240), for those who do not want one. Only while giving is open. */}
+            {donations && ['open', 'preview'].includes(service) && (
+                <Donation text={text} limits={donations} card={card} vippsButton={vippsButton} />
+            )}
+
             {/* Thank-you list (#202), once the page knows which cells are taken. */}
-            {['open', 'closed'].includes(service) && <Givers taken={taken} text={text} />}
+            {['open', 'closed'].includes(service) && <Givers taken={taken} donors={donors} text={text} />}
         </div>
     );
 }

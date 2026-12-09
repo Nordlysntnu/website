@@ -1,6 +1,7 @@
 import type { Endpoint, PayloadRequest, Where } from 'payload'
+import { DONATION } from '../../../src/features/adopt/adopt.mjs'
 import {
-  AdoptError, adoptWebsiteURL, clientKey, diplomaFor, publicPanels, settleStale, startCheckout, syncAdoption,
+  AdoptError, adoptWebsiteURL, clientKey, diplomaFor, isDonation, publicDonors, publicPanels, settleStale, startCheckout, syncAdoption,
   type Adoption, type AdoptionStore,
 } from './adoptions'
 import { cardPaymentsOn, mockVipps, verifyWebhook, vippsClient, vippsConfig, type Vipps, type VippsConfig } from './vipps'
@@ -97,7 +98,13 @@ export const adoptionEndpoints: Endpoint[] = [
       if (active) await settleStale(store, active.vipps)
       // gifts: this CMS stores a recipient (#204), so the website may offer "This is a gift".
       // card: the website may show "Pay by card" (#238). VIPPS_CARD=off hides it without a deploy.
-      return reply(req, { open: Boolean(active), gifts: true, card: cardPaymentsOn(active?.config ?? null), taken: await publicPanels(store) })
+      // donations: this CMS takes an amount without a cell (#240), within these limits; donors are the paid ones.
+      const now = new Date()
+      return reply(req, {
+        open: Boolean(active), gifts: true, card: cardPaymentsOn(active?.config ?? null),
+        donations: { min: DONATION.min, max: DONATION.max },
+        taken: await publicPanels(store, now), donors: await publicDonors(store, now),
+      })
     } catch (error) { return failure(req, error) }
   } },
 
@@ -140,7 +147,9 @@ export const adoptionEndpoints: Endpoint[] = [
       const status = adoption.status === 'authorized' ? 'pending' : adoption.status
       // The thank-you box names the recipient of a gift (#204). Only the giver's browser has the reference.
       const giftTo = status === 'paid' && adoption.giftTo ? { giftTo: adoption.giftTo } : {}
-      return reply(req, { status, panels: status === 'paid' ? adoption.panels : [], ...giftTo })
+      // A gift without a cell (#240): the box thanks for the amount and offers no diploma.
+      const donation = isDonation(adoption) ? { donation: adoption.amount } : {}
+      return reply(req, { status, panels: status === 'paid' ? adoption.panels : [], ...giftTo, ...donation })
     } catch (error) { return failure(req, error) }
   } },
 

@@ -24,7 +24,11 @@ export default function HomeStory() {
                     <p className={styles.text}>
                         There&apos;s nothing more valuable than creating something new. Through developing solar powered cars and competing in some of the world&apos;s biggest solar racing competitions, Nordlys NTNU aims to educate the best engineers in Norway, and showcase optimism and innovation in a world in dire need of sustainable energies.
                     </p>
-                    <Link href="/about" className={styles.link}>About us <span aria-hidden="true">→</span></Link>
+                    <div className={styles.links}>
+                        <Link href="/about" className={styles.link}>About us <span aria-hidden="true">→</span></Link>
+                        {/* An amount of your own choice on the adopt page (#240). */}
+                        <Link href="/adopt#gi" className={styles.link}>Support us <span aria-hidden="true">→</span></Link>
+                    </div>
                 </div>
             </section>
         </Content>
