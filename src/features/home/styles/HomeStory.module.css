@@ -42,6 +42,12 @@
     line-height: 1.8;
 }
 
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 2rem;
+}
+
 .link {
     display: inline-flex;
     align-items: center;

@@ -1,0 +1,139 @@
+/* "Give an amount of your choice" (#240), under the cells. The form parts (labels, inputs, pay buttons) use the
+   picker's own classes, so both forms look the same. */
+.donation {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: 0.75rem;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(21, 34, 66, 0.06), 0 12px 32px -16px rgba(21, 34, 66, 0.25);
+    /* Room above the box when the page scrolls to /adopt#gi under the fixed navigation bar. */
+    scroll-margin-top: 6rem;
+}
+
+.intro {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 44rem;
+}
+
+.heading {
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.lead {
+    color: #414b60;
+    line-height: 1.6;
+}
+
+.form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.amounts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.amounts legend {
+    margin: 0 0 0.6rem;
+    padding: 0;
+}
+
+.presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.preset {
+    min-height: 48px;
+    padding: 0.5rem 0.4rem;
+    border: 1.5px solid #d5dbe6;
+    border-radius: 0.5rem;
+    color: #152242;
+    background: #f8f9fb;
+    font-family: var(--font-khand), sans-serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.preset:hover {
+    border-color: #ce1046;
+}
+
+.preset[aria-pressed="true"] {
+    border-color: #ce1046;
+    color: #ffffff;
+    background: #ce1046;
+}
+
+.preset:focus-visible {
+    outline: 3px solid #ff1053;
+    outline-offset: 3px;
+}
+
+.amountField {
+    position: relative;
+    width: 100%;
+}
+
+.amountInput {
+    padding-right: 2.75rem;
+}
+
+.unit {
+    position: absolute;
+    top: 50%;
+    right: 0.9rem;
+    color: #5a6378;
+    font-size: 0.95rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+.details > label:first-child {
+    margin-top: 0;
+}
+
+@media (max-width: 860px) {
+    .form {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 420px) {
+    .presets {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+:global(html[data-theme="dark"]) .donation { background: var(--dk-card); box-shadow: 0 0 0 1px var(--dk-border); }
+:global(html[data-theme="dark"]) .heading { color: var(--dk-heading); }
+:global(html[data-theme="dark"]) .lead,
+:global(html[data-theme="dark"]) .unit { color: var(--dk-muted); }
+:global(html[data-theme="dark"]) .preset { color: var(--dk-heading); background: var(--dk-surface); border-color: var(--dk-border); }
+:global(html[data-theme="dark"]) .preset:hover { border-color: var(--dk-accent); }
+:global(html[data-theme="dark"]) .preset[aria-pressed="true"] { color: #ffffff; background: #ce1046; border-color: #ce1046; }

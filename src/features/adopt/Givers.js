@@ -1,14 +1,16 @@
-import { BUNDLES, PANELS, giversFrom, tierFor } from './adopt.mjs';
+import { BUNDLES, PANELS, giversFrom, supportersFrom, tierFor } from './adopt.mjs';
 import { TEXT } from './text.mjs';
 import styles from './styles/Givers.module.css';
 
 // The thank-you list under the car (#202), after Chalmers Solar Team's adopt page: how much of the car is
 // adopted, and every approved name grouped by the size of the gift. Built from the cells the page already
 // loaded, so names show only after an administrator approved them (and the giver chose to show them).
-export default function Givers({ taken, text = TEXT.en }) {
+// Gifts without a cell (#240) are counted apart and have their own list, so the cell count stays the cells'.
+export default function Givers({ taken, donors = [], text = TEXT.en }) {
     const t = text.picker;
     const total = PANELS.length;
     const { adopted, givers, unnamed } = giversFrom([...taken.values()]);
+    const supporters = supportersFrom(donors);
     const share = adopted ? Math.max(1, Math.round((adopted / total) * 100)) : 0;
     const groups = [...BUNDLES].reverse()
         .map(bundle => ({ min: bundle.panels, givers: givers.filter(giver => tierFor(giver.cells) === bundle.panels) }))
@@ -21,7 +23,10 @@ export default function Givers({ taken, text = TEXT.en }) {
                 <div className={styles.bar} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={adopted} aria-label={t.adoptedOf(adopted, total)}>
                     <span style={{ width: `${share}%` }} />
                 </div>
-                <p className={styles.count}>{t.adoptedOf(adopted, total)}</p>
+                <p className={styles.count}>
+                    {t.adoptedOf(adopted, total)}
+                    {supporters.count > 0 && <>, {t.andDonations(supporters.count)}</>}
+                </p>
             </div>
             {adopted === 0 ? <p className={styles.empty}>{t.noGivers}</p> : (
                 <>
@@ -43,6 +48,17 @@ export default function Givers({ taken, text = TEXT.en }) {
                     ))}
                     {unnamed > 0 && <p className={styles.unnamed}>{t.unnamed(unnamed)}</p>}
                 </>
+            )}
+            {supporters.count > 0 && (
+                <div className={styles.group}>
+                    <h4 className={styles.tier}>{t.supporters}</h4>
+                    {supporters.names.length > 0 && (
+                        <ul className={styles.names}>
+                            {supporters.names.map(name => <li key={name}><span className={styles.name}>{name}</span></li>)}
+                        </ul>
+                    )}
+                    {supporters.unnamed > 0 && <p className={styles.unnamed}>{t.unnamedDonations(supporters.unnamed)}</p>}
+                </div>
             )}
         </section>
     );

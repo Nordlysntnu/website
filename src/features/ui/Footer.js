@@ -13,7 +13,8 @@ const socials = [
     ['Facebook', ORGANIZATION.social.facebook, Facebook],
 ];
 
-const pages = [['About', '/about'], ['Team', '/team'], ['Partners', '/partners'], ['Blog', '/blog'], ['Adopt a cell', '/adopt'], ['Join us', '/join']];
+// "Support us" goes straight to the box for an amount of your own choice on the adopt page (#240).
+const pages = [['About', '/about'], ['Team', '/team'], ['Partners', '/partners'], ['Blog', '/blog'], ['Adopt a cell', '/adopt'], ['Support us', '/adopt#gi'], ['Join us', '/join']];
 
 export default function Footer() {
     const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });

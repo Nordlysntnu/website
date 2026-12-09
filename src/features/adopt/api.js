@@ -20,7 +20,8 @@ async function call(path, options) {
     return body;
 }
 
-// { open, gifts, card, taken: [{ id, name, held, color }] }; color is the giver's colour (#221), null while held; gifts is true when the CMS stores a gift's recipient (#204); card is true when the page may offer card payment (#238).
+// { open, gifts, card, donations, taken: [{ id, name, held, color }], donors: [{ name }] }; color is the giver's colour (#221), null while held; gifts is true when the CMS stores a gift's recipient (#204); card is true when the page may offer card payment (#238).
+// donations is { min, max } when the CMS takes an amount without a cell (#240), and donors has one entry per paid one, named only once approved. A CMS from before #240 sends neither.
 export const loadPanels = () => call('panels');
 
 // { reference, redirectUrl }. giftTo only for a gift (#204). method is 'wallet' (the Vipps app) or 'card' (#238).
@@ -30,7 +31,14 @@ export const startCheckout = ({ panels, name, showName, email, giftTo, method = 
     body: JSON.stringify({ panels, name, showName, email, giftTo, method }),
 });
 
-// { status: 'pending' | 'paid' | 'cancelled' | 'failed', panels, giftTo? }
+// An amount of the giver's own choice without a cell (#240), in whole kroner. { reference, redirectUrl }.
+export const startDonation = ({ amount, name, showName, email, method = 'wallet' }) => call('checkout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify({ kind: 'donation', amount, name, showName, email, method }),
+});
+
+// { status: 'pending' | 'paid' | 'cancelled' | 'failed', panels, giftTo?, donation? }; donation is the amount of a gift without a cell (#240).
 export const checkStatus = reference => call(`status?reference=${encodeURIComponent(reference)}`);
 
 // { name, cells, amount, paidAt, from? } for a paid adoption (#200); from is the giver of a gift (#204). 404 otherwise.

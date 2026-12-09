@@ -350,7 +350,7 @@ export interface LegacyImport {
   createdAt: string;
 }
 /**
- * Solar cells adopted on the website. Vipps updates the status automatically. Every giver writes a name, which goes to the finance sheet with the payment. When the cells are a gift, "Gift for" holds the recipient: that name is shown on the car and the diploma, and the giver's name stays in the accounts. The name is shown on the website only if the giver ticked "Show name on the car" and you set "Name review" to Approved. Choose Hidden for names that are rude, a company or an ad; the cells stay adopted without a name. The terms (/terms, section 2) promise the money back when we refuse a name: refund the payment in the Vipps business portal. The dashboard links to the names waiting for review. To approve several at once, tick them in the list and use Edit.
+ * Solar cells adopted on the website. Vipps updates the status automatically. Every giver writes a name, which goes to the finance sheet with the payment. When the cells are a gift, "Gift for" holds the recipient: that name is shown on the car and the diploma, and the giver's name stays in the accounts. The name is shown on the website only if the giver ticked "Show name on the car" and you set "Name review" to Approved. Choose Hidden for names that are rude, a company or an ad; the cells stay adopted without a name. The terms (/terms, section 2) promise the money back when we refuse a name: refund the payment in the Vipps business portal. The dashboard links to the names waiting for review. To approve several at once, tick them in the list and use Edit. "What" says whether the giver chose cells or gave an amount without a cell; those gifts have no cells and no diploma, and an approved name is shown in the thank-you list under "Supporters without a cell".
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "panel-adoptions".
@@ -363,6 +363,10 @@ export interface PanelAdoption {
    * Card: the giver had no Vipps app and paid with Visa or Mastercard on the Vipps card page. Both kinds are refunded in the Vipps business portal.
    */
   paymentMethod?: ('wallet' | 'card') | null;
+  /**
+   * Amount without a cell: the giver chose the amount and has no cells or diploma. Refund it like the others.
+   */
+  kind?: ('cells' | 'donation') | null;
   panels:
     | {
         [k: string]: unknown;
@@ -394,7 +398,7 @@ export interface PanelAdoption {
    */
   nameFlags?: string | null;
   /**
-   * The giver chose this. Unticked: the name is only for the accounts and is never shown.
+   * The giver chose this. For an amount without a cell it means the thank-you list. Unticked: the name is only for the accounts and is never shown.
    */
   showName?: boolean | null;
   /**
@@ -902,6 +906,7 @@ export interface PanelAdoptionsSelect<T extends boolean = true> {
   reference?: T;
   status?: T;
   paymentMethod?: T;
+  kind?: T;
   panels?: T;
   panelCount?: T;
   amount?: T;

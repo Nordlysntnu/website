@@ -79,8 +79,10 @@ export const DIPLOMA_EMAILS_SINCE = '2026-12-01T00:00:00.000Z'
 export async function sendDiplomaEmails(payload: Payload, env: Record<string, string | undefined> = process.env, now = new Date()) {
   // In manual mode the CMS sends no mail; leave the adoptions unmarked so they get it once SMTP is on.
   if (cmsRuntime(env).emailMode === 'manual') return { sent: 0 }
+  // A gift without a cell (#240) has no diploma, so it gets no diploma email.
   const { docs } = await payload.find({ collection: 'panel-adoptions', overrideAccess: true, depth: 0, limit: 10, sort: 'paidAt',
     where: { and: [{ status: { equals: 'paid' } }, { paidAt: { greater_than_equal: DIPLOMA_EMAILS_SINCE } },
+      { or: [{ kind: { equals: 'cells' } }, { kind: { exists: false } }] },
       { email: { exists: true } }, { email: { not_equals: '' } }, { diplomaSentAt: { exists: false } }] } })
   let sent = 0
   for (const adoption of docs as unknown as PaidAdoption[]) {
