@@ -35,7 +35,7 @@ export const PAGES = {
     // The page itself switches to Norwegian for Norwegian browsers; see adopt/text.mjs.
     '/adopt': {
         title: 'Adopt a solar cell · Nordlys NTNU',
-        description: 'Adopt a solar cell (adopter en solcelle) on Lumholtz, the solar car of Nordlys NTNU. Choose your cells, give with Vipps and see your name on the car.',
+        description: 'Adopt a solar cell (adopter en solcelle) on Lumholtz, the solar car of Nordlys NTNU. Choose your cells, give with Vipps or a card and see your name on the car.',
     },
     '/blog': {
         title: 'Blog · Nordlys NTNU',

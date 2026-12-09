@@ -20,14 +20,14 @@ async function call(path, options) {
     return body;
 }
 
-// { open, gifts, taken: [{ id, name, held, color }] }; color is the giver's colour (#221), null while held; gifts is true when the CMS stores a gift's recipient (#204).
+// { open, gifts, card, taken: [{ id, name, held, color }] }; color is the giver's colour (#221), null while held; gifts is true when the CMS stores a gift's recipient (#204); card is true when the page may offer card payment (#238).
 export const loadPanels = () => call('panels');
 
-// { reference, redirectUrl }. giftTo only for a gift (#204).
-export const startCheckout = ({ panels, name, showName, email, giftTo }) => call('checkout', {
+// { reference, redirectUrl }. giftTo only for a gift (#204). method is 'wallet' (the Vipps app) or 'card' (#238).
+export const startCheckout = ({ panels, name, showName, email, giftTo, method = 'wallet' }) => call('checkout', {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-    body: JSON.stringify({ panels, name, showName, email, giftTo }),
+    body: JSON.stringify({ panels, name, showName, email, giftTo, method }),
 });
 
 // { status: 'pending' | 'paid' | 'cancelled' | 'failed', panels, giftTo? }

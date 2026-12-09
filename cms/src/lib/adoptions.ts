@@ -1,9 +1,11 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { HOLD_MINUTES, MAX_PANELS_PER_ORDER, cleanEmail, cleanName, giverColor, priceFor, validPanelSelection } from '../../../src/features/adopt/adopt.mjs'
-import type { Vipps } from './vipps'
+import type { PaymentMethod, Vipps } from './vipps'
 import { nameFlagText, type NameReview } from './name-review'
 
 export type AdoptionStatus = 'pending' | 'authorized' | 'paid' | 'cancelled' | 'failed'
+/** How the giver pays: the Vipps app, or a card on the Vipps card page for people without the app (#238). */
+export type AdoptionMethod = 'wallet' | 'card'
 export type Adoption = {
   id: number | string
   reference: string
@@ -18,6 +20,7 @@ export type Adoption = {
   nameFlags?: string | null
   email?: string | null
   vippsState?: string | null
+  paymentMethod?: AdoptionMethod | null
   expiresAt: string
   paidAt?: string | null
   client?: string | null
@@ -117,6 +120,15 @@ export async function settleStale(store: AdoptionStore, vipps: Vipps, now = new 
   }
 }
 
+/** The website sends `method: 'card'` from the card button (#238). Nothing means the Vipps app; anything else is refused. */
+export function paymentMethodOf(value: unknown): AdoptionMethod | null {
+  if (value === undefined || value === null || value === 'wallet') return 'wallet'
+  if (value === 'card') return 'card'
+  return null
+}
+
+const vippsMethod: Record<AdoptionMethod, PaymentMethod> = { wallet: 'WALLET', card: 'CARD' }
+
 export const clientKey = (ip: string, secret: string) => createHash('sha256').update(`${secret}:${ip}`).digest('hex').slice(0, 32)
 
 export async function startCheckout(options: {
@@ -125,6 +137,8 @@ export async function startCheckout(options: {
   body: unknown
   client: string
   websiteURL: string
+  /** Whether card payment is switched on (VIPPS_CARD, see cardPaymentsOn). */
+  cards?: boolean
   now?: Date
 }) {
   const { store, vipps, client, websiteURL } = options
@@ -146,6 +160,9 @@ export async function startCheckout(options: {
   const giftTo = gift ? cleanName(body.giftTo) : null
   if (gift && !giftTo) throw new AdoptError('Write the name of the person the gift is for.', 400)
   const shown = giftTo || name
+  const method = paymentMethodOf(body.method)
+  if (!method) throw new AdoptError('Choose Vipps or card.', 400)
+  if (method === 'card' && !options.cards) throw new AdoptError('Card payment is not available right now. Please use Vipps.', 403)
 
   const adoption = await exclusive(async () => {
     await settleStale(store, vipps, now)
@@ -171,6 +188,7 @@ export async function startCheckout(options: {
       nameReview: showName ? 'pending' : 'none',
       nameFlags: showName ? nameFlagText(shown) : null,
       email: email || null,
+      paymentMethod: method,
       expiresAt: new Date(now.getTime() + HOLD_MINUTES * 60_000).toISOString(),
       client,
     })
@@ -184,6 +202,7 @@ export async function startCheckout(options: {
       // Shown in the Vipps app. Adopting is a gift to Nordlys, with the name on the panel as a thank-you.
       description: `Gave til Nordlys NTNU – ${count} solcelle${count === 1 ? '' : 'r'}`,
       returnUrl: `${websiteURL}/adopt?reference=${adoption.reference}`,
+      method: vippsMethod[method],
     })
     return { reference: adoption.reference, redirectUrl }
   } catch (error) {

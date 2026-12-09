@@ -70,7 +70,9 @@ export default function AdoptPicker({ text = TEXT.en }) {
     const [giftTo, setGiftTo] = useState('');
     const [showName, setShowName] = useState(true);
     const [email, setEmail] = useState('');
-    const [sending, setSending] = useState(false);
+    // "Pay by card" (#238), for givers without the Vipps app. Shown only when the CMS says card payment is on.
+    const [card, setCard] = useState(false);
+    const [sending, setSending] = useState(null); // null, or the method being opened: wallet | card
     // Messages are kept as keys, so they follow the language switch.
     const [error, setError] = useState(null); // { key, status? }
     const [payment, setPayment] = useState(null); // { state: checking | paid | cancelled | failed | unknown, panels }
@@ -84,10 +86,11 @@ export default function AdoptPicker({ text = TEXT.en }) {
     const isGift = gifts && gift;
 
     async function refresh() {
-        if (PREVIEW) { setService('preview'); setGifts(true); return; }
+        if (PREVIEW) { setService('preview'); setGifts(true); setCard(true); return; }
         try {
             const data = await loadPanels();
             setGifts(data.gifts === true);
+            setCard(data.card === true);
             setTaken(new Map(data.taken.map(panel => [panel.id, panel])));
             setSelected(current => current.filter(id => !data.taken.some(panel => panel.id === id)));
             setService(data.open ? 'open' : 'closed');
@@ -144,7 +147,8 @@ export default function AdoptPicker({ text = TEXT.en }) {
         setSelected(pickNearby(count, selected, new Set(taken.keys())));
     };
 
-    async function pay() {
+    // Each button starts its own payment, as Vipps recommends: someone who cancels one can come back and pick the other.
+    async function pay(method) {
         setError(null);
         setNotice('');
         // The name is required for the accounts (#195); the CMS checks it too.
@@ -167,14 +171,14 @@ export default function AdoptPicker({ text = TEXT.en }) {
             setNotice('previewNotice');
             return;
         }
-        setSending(true);
+        setSending(method);
         try {
-            const { reference, redirectUrl } = await startCheckout({ panels: selected, name, showName, email: buyerEmail, giftTo: isGift ? giftTo : undefined });
+            const { reference, redirectUrl } = await startCheckout({ panels: selected, name, showName, email: buyerEmail, giftTo: isGift ? giftTo : undefined, method });
             rememberNameChoice(reference, showName);
             window.location.assign(redirectUrl);
         } catch (problem) {
             setError({ key: 'request', status: problem.status });
-            setSending(false);
+            setSending(null);
             refresh();
         }
     }
@@ -184,6 +188,7 @@ export default function AdoptPicker({ text = TEXT.en }) {
         : error.key === 'request' ? t.errors[error.status] ?? t.status.offline
         : t[error.key];
     const statusText = service === 'open' ? '' : t.status[service];
+    const canPay = !sending && selected.length > 0 && ['open', 'preview'].includes(service);
 
     return (
         <div className={styles.container}>
@@ -335,18 +340,32 @@ export default function AdoptPicker({ text = TEXT.en }) {
                     <p className={styles.hint}>{t.emailHint}</p>
 
                     {/* Vipps' own button when it can be used (their brand rules); a plain fallback if their script is blocked. */}
-                    {sending ? <p className={styles.payState}>{t.opening}</p>
+                    {sending ? <p className={styles.payState}>{sending === 'card' ? t.openingCard : t.opening}</p>
                         : selected.length === 0 ? <p className={styles.payState}>{t.choosePanels}</p>
                         // Closed, offline or still loading: the status line below says why there is no button.
                         : !['open', 'preview'].includes(service) ? null
                         // The component has its own <button> inside, so keyboard and screen readers work without extra roles.
                         : vippsButton === 'ready' ? <div className={styles.vippsOfficial}>
-                            <vipps-mobilepay-button brand="vipps" language={text === TEXT.nb ? 'no' : 'en'} verb="donate" stretched="true" rounded="true" onClick={pay} />
+                            <vipps-mobilepay-button brand="vipps" language={text === TEXT.nb ? 'no' : 'en'} verb="donate" stretched="true" rounded="true" onClick={() => pay('wallet')} />
                         </div>
                         : vippsButton === 'loading' ? <div className={styles.vippsOfficial} style={{ minHeight: 44 }} aria-busy="true" />
-                        : <button type="button" className={styles.vipps} onClick={pay}>
+                        : <button type="button" className={styles.vipps} onClick={() => pay('wallet')}>
                             {t.payAmount(price.total)}
                         </button>}
+                    {/* Secondary to Vipps' own button, which stays the main way to give. Vipps' card page takes Visa and Mastercard. */}
+                    {canPay && card && (
+                        <>
+                            <button type="button" className={styles.cardPay} onClick={() => pay('card')} aria-describedby="adopt-card-hint">
+                                <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true" focusable="false">
+                                    <rect x="1" y="1" width="20" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                                    <path d="M1 5.5h20" stroke="currentColor" strokeWidth="2.2" />
+                                    <path d="M4.5 11h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                                </svg>
+                                {t.payCard}
+                            </button>
+                            <p id="adopt-card-hint" className={`${styles.hint} ${styles.cardHint}`}>{t.cardHint}</p>
+                        </>
+                    )}
                     <div aria-live="polite">
                         {errorText && <p className={styles.error}>{errorText}</p>}
                         {notice && <p className={styles.notice}>{t[notice]}</p>}

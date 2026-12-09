@@ -7,7 +7,7 @@ import { getPayload, handleEndpoints } from 'payload'
 import { PANELS, priceFor } from '../../src/features/adopt/adopt.mjs'
 import { giverColor } from '../../src/features/adopt/adopt.mjs'
 import { AdoptError, diplomaFor, publicPanels, startCheckout, syncAdoption, type Adoption, type AdoptionStore, type NewAdoption } from '../src/lib/adoptions'
-import { mockVipps, verifyWebhook, vippsClient, vippsConfig, type PaymentInfo, type Vipps } from '../src/lib/vipps'
+import { cardPaymentsOn, mockVipps, verifyWebhook, vippsClient, vippsConfig, type PaymentInfo, type PaymentMethod, type Vipps } from '../src/lib/vipps'
 import { nameFlags } from '../src/lib/name-review'
 
 const ids = (count: number, from = 0) => PANELS.slice(from, from + count).map(panel => panel.id)
@@ -32,9 +32,9 @@ function memoryStore() {
 // A Vipps stand-in whose answers the test controls.
 function scriptedVipps(state: PaymentInfo['state']) {
   const calls: string[] = []
-  const vipps: Vipps & { state: string; description?: string } = {
+  const vipps: Vipps & { state: string; description?: string; method?: PaymentMethod } = {
     state,
-    async createPayment({ returnUrl, description }) { calls.push('create'); vipps.description = description; return { redirectUrl: 'https://vipps.example/pay?return=' + encodeURIComponent(returnUrl) } },
+    async createPayment({ returnUrl, description, method }) { calls.push('create'); vipps.description = description; vipps.method = method; return { redirectUrl: 'https://vipps.example/pay?return=' + encodeURIComponent(returnUrl) } },
     async getPayment() { calls.push('get'); return { state: vipps.state, authorizedOre: 0, capturedOre: 0 } },
     async capture(_reference, amountOre) { calls.push('capture'); return { state: 'AUTHORIZED', authorizedOre: amountOre, capturedOre: amountOre } },
     async cancel() { calls.push('cancel') },
@@ -42,8 +42,8 @@ function scriptedVipps(state: PaymentInfo['state']) {
   return { vipps, calls }
 }
 
-const checkout = (store: AdoptionStore, vipps: Vipps, body: unknown, client = 'client-a', now?: Date) =>
-  startCheckout({ store, vipps, body, client, websiteURL: 'https://nordlysntnu.no', now })
+const checkout = (store: AdoptionStore, vipps: Vipps, body: unknown, client = 'client-a', now?: Date, cards = true) =>
+  startCheckout({ store, vipps, body, client, websiteURL: 'https://nordlysntnu.no', now, cards })
 
 test('Vipps settings: closed without VIPPS_ENV, mock never in production, keys required', () => {
   assert.equal(vippsConfig({}), null)
@@ -54,6 +54,18 @@ test('Vipps settings: closed without VIPPS_ENV, mock never in production, keys r
   const keys = { VIPPS_CLIENT_ID: 'id', VIPPS_CLIENT_SECRET: 'secret', VIPPS_SUBSCRIPTION_KEY: 'sub', VIPPS_MSN: '123456' }
   assert.equal((vippsConfig({ VIPPS_ENV: 'test', ...keys }) as { baseURL: string }).baseURL, 'https://apitest.vipps.no')
   assert.equal((vippsConfig({ VIPPS_ENV: 'production', ...keys }) as { baseURL: string }).baseURL, 'https://api.vipps.no')
+})
+
+test('card payment (#238) is on unless VIPPS_CARD is off, and off in the Vipps test environment', () => {
+  const keys = { VIPPS_CLIENT_ID: 'id', VIPPS_CLIENT_SECRET: 'secret', VIPPS_SUBSCRIPTION_KEY: 'sub', VIPPS_MSN: '123456' }
+  const production = vippsConfig({ VIPPS_ENV: 'production', ...keys })
+  const testEnv = vippsConfig({ VIPPS_ENV: 'test', ...keys })
+  assert.equal(cardPaymentsOn(null, {}), false, 'no card while adoption is closed')
+  assert.equal(cardPaymentsOn(production, {}), true)
+  assert.equal(cardPaymentsOn({ mode: 'mock' }, {}), true)
+  for (const off of ['off', 'OFF', 'false', '0', ' off ']) assert.equal(cardPaymentsOn(production, { VIPPS_CARD: off }), false, off)
+  assert.equal(cardPaymentsOn(testEnv, {}), false, 'the Vipps test environment has no card page')
+  assert.equal(cardPaymentsOn(testEnv, { VIPPS_CARD: 'on' }), true)
 })
 
 test('the Vipps client sends the documented headers and bodies and reuses its token', async () => {
@@ -91,6 +103,12 @@ test('the Vipps client sends the documented headers and bodies and reuses its to
   })
   const capture = requests.find(request => request.url.endsWith('/capture'))!
   assert.deepEqual(JSON.parse(String(capture.init.body)), { modificationAmount: { currency: 'NOK', value: 69900 } })
+
+  // Card (#238): the same request with paymentMethod CARD, which sends the buyer to the Vipps card page.
+  await client.createPayment({ reference: 'nordlys-adopt-card56789abcdef0123', amountOre: 10000, description: 'Card', returnUrl: 'https://nordlysntnu.no/adopt?reference=y', method: 'CARD' })
+  const card = JSON.parse(String(requests.at(-1)!.init.body))
+  assert.deepEqual(card.paymentMethod, { type: 'CARD' })
+  assert.equal(card.userFlow, 'WEB_REDIRECT')
 })
 
 test('webhook signatures are checked against the body, path, host and date', () => {
@@ -231,6 +249,27 @@ test('cancelled, expired and failed payments free the panels again', async () =>
   assert.equal((await publicPanels(store)).length, 0)
 })
 
+test('checkout takes the Vipps app or a card, nothing else, and stores which (#238)', async () => {
+  const { store, rows } = memoryStore()
+  const { vipps } = scriptedVipps('CREATED')
+  await checkout(store, vipps, { panels: ids(1), name: 'Ola' })
+  assert.equal(vipps.method, 'WALLET', 'no method means the Vipps app')
+  assert.equal(rows[0].paymentMethod, 'wallet')
+  await checkout(store, vipps, { panels: ids(1, 1), name: 'Ola', method: 'wallet' })
+  assert.equal(vipps.method, 'WALLET')
+  await checkout(store, vipps, { panels: ids(1, 2), name: 'Ola', method: 'card' })
+  assert.equal(vipps.method, 'CARD')
+  assert.equal(rows[2].paymentMethod, 'card')
+
+  for (const method of ['CARD', 'WALLET', 'vipps', 'paypal', '', 1, true, {}, ['card']]) {
+    await assert.rejects(checkout(store, vipps, { panels: ids(1, 10), name: 'Ola', method }, 'client-b'),
+      (error: AdoptError) => error.status === 400, JSON.stringify(method))
+  }
+  await assert.rejects(checkout(store, vipps, { panels: ids(1, 10), name: 'Ola', method: 'card' }, 'client-b', undefined, false),
+    (error: AdoptError) => error.status === 403, 'card is refused while VIPPS_CARD is off')
+  assert.equal(rows.length, 3, 'a refused method holds no cells')
+})
+
 test('checkout rejects bad input and limits how many panels one person can hold', async () => {
   const { store } = memoryStore()
   const vipps = mockVipps()
@@ -263,7 +302,7 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   let response = await call('/api/adopt/panels')
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('access-control-allow-origin'), 'https://nordlysntnu.no')
-  assert.deepEqual(await response.json(), { open: true, gifts: true, taken: [] })
+  assert.deepEqual(await response.json(), { open: true, gifts: true, card: true, taken: [] })
   response = await call('/api/adopt/panels', {}, 'https://evil.example')
   assert.equal(response.headers.get('access-control-allow-origin'), null, 'other sites get no CORS access')
 
@@ -323,7 +362,7 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [reference] })), { sent: 1 })
   const sent = JSON.parse(sentBodies.at(-1)!)
   assert.equal(sent.secret, ledger.secret)
-  assert.deepEqual(sent.rows, [{ reference, paidAt: stored.docs[0].paidAt, name: 'Kari', email: 'kari@example.com', amount: 400, panelCount: 5, panels: ids(5).join(', ') }])
+  assert.deepEqual(sent.rows, [{ reference, paidAt: stored.docs[0].paidAt, name: 'Kari', email: 'kari@example.com', amount: 400, panelCount: 5, panels: ids(5).join(', '), method: 'wallet' }])
   assert.ok((await payload.findByID({ collection: 'panel-adoptions', id: order.id, overrideAccess: true })).ledgerSentAt)
   const before = sentBodies.length
   assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [] })), { sent: 0 })
@@ -348,6 +387,28 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   assert.equal(taken.find((panel: { id: string }) => panel.id === ids(1, 20)[0]).name, 'Ola Nordmann')
   assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [gift] })), { sent: 1 })
   assert.deepEqual(JSON.parse(sentBodies.at(-1)!).rows.map((row: { name: string }) => row.name), ['Kari'])
+
+  // Card (#238): the same flow with the mock, stored as card and sent to the finance sheet as card.
+  response = await call('/api/adopt/checkout', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify({ panels: ids(2, 30), name: 'Kari', method: 'card' }) })
+  assert.equal(response.status, 201, await response.clone().text())
+  const card = (await response.json()).reference
+  response = await call('/api/adopt/status?reference=' + card)
+  assert.deepEqual(await response.json(), { status: 'paid', panels: ids(2, 30) })
+  const [cardOrder] = (await payload.find({ collection: 'panel-adoptions', overrideAccess: true, where: { reference: { equals: card } } })).docs
+  assert.equal(cardOrder.paymentMethod, 'card')
+  assert.equal(order.paymentMethod, 'wallet')
+  assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [card] })), { sent: 1 })
+  assert.deepEqual(JSON.parse(sentBodies.at(-1)!).rows.map((row: { method: string }) => row.method), ['card'])
+  response = await call('/api/adopt/checkout', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify({ panels: ids(1, 40), name: 'Kari', method: 'paypal' }) })
+  assert.equal(response.status, 400)
+  process.env.VIPPS_CARD = 'off'
+  assert.equal((await (await call('/api/adopt/panels')).json()).card, false, 'VIPPS_CARD=off hides the card button')
+  response = await call('/api/adopt/checkout', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify({ panels: ids(1, 40), name: 'Kari', method: 'card' }) })
+  assert.equal(response.status, 403)
+  delete process.env.VIPPS_CARD
 
   // The diploma email (#217): sent once to a giver who wrote an address, never in manual mode, and not for
   // payments from before the emails started. The local CMS writes mail to its private outbox.
