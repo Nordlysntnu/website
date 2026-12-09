@@ -6,7 +6,7 @@ import path from 'node:path'
 import { getPayload, handleEndpoints } from 'payload'
 import { PANELS, priceFor } from '../../src/features/adopt/adopt.mjs'
 import { giverColor } from '../../src/features/adopt/adopt.mjs'
-import { AdoptError, diplomaFor, publicPanels, startCheckout, syncAdoption, type Adoption, type AdoptionStore, type NewAdoption } from '../src/lib/adoptions'
+import { AdoptError, diplomaFor, publicDonors, publicPanels, startCheckout, syncAdoption, type Adoption, type AdoptionStore, type NewAdoption } from '../src/lib/adoptions'
 import { cardPaymentsOn, mockVipps, verifyWebhook, vippsClient, vippsConfig, type PaymentInfo, type PaymentMethod, type Vipps } from '../src/lib/vipps'
 import { nameFlags } from '../src/lib/name-review'
 
@@ -283,6 +283,51 @@ test('checkout rejects bad input and limits how many panels one person can hold'
   await checkout(store, vipps, { panels: ids(1, 60), name }, 'client-b')
 })
 
+test('a gift of an amount without a cell is checked on the server and holds no cells (#240)', async () => {
+  const { store, rows } = memoryStore()
+  const { vipps, calls } = scriptedVipps('CREATED')
+  const donate = (body: Record<string, unknown>, client = 'client-a', cards = true) => checkout(store, vipps, { kind: 'donation', name: 'Ola', ...body }, client, undefined, cards)
+
+  // Whole kroner from 100 to 20 000, sent as a number. Anything else is refused before Vipps is asked.
+  for (const amount of [99, 0, -100, 20001, 1e9, 150.5, 100.0001, '250', '', null, undefined, NaN, Infinity, [250], { amount: 250 }]) {
+    await assert.rejects(donate({ amount }), (error: AdoptError) => error.status === 400, String(amount))
+  }
+  for (const kind of ['gift', 'DONATION', 1, true]) {
+    await assert.rejects(checkout(store, vipps, { kind, amount: 250, name: 'Ola' }), (error: AdoptError) => error.status === 400, `kind ${kind}`)
+  }
+  await assert.rejects(donate({ amount: 250, name: ' ' }), (error: AdoptError) => error.status === 400, 'the name is required')
+  await assert.rejects(donate({ amount: 250, method: 'card' }, 'client-a', false), (error: AdoptError) => error.status === 403, 'card follows VIPPS_CARD')
+  assert.equal(rows.length, 0)
+  assert.deepEqual(calls, [])
+
+  const result = await donate({ amount: 250, email: ' ola@example.com ', panels: ids(5), price: 1, giftTo: 'Kari' })
+  assert.match(result.reference, /^nordlys-adopt-[0-9a-f]{20}$/)
+  assert.equal(vipps.description, 'Gave til Nordlys NTNU', 'Vipps shows a gift without cells')
+  assert.deepEqual([rows[0].kind, rows[0].panels, rows[0].panelCount, rows[0].amount], ['donation', [], 0, 250], 'the amount is the giver\'s, cells sent along are ignored')
+  assert.equal(rows[0].giftTo, null, 'a gift without a cell has no recipient')
+  assert.deepEqual([rows[0].displayName, rows[0].email, rows[0].nameReview, rows[0].paymentMethod], ['Ola', 'ola@example.com', 'pending', 'wallet'])
+  await donate({ amount: 100 })
+  await donate({ amount: 20000, method: 'card', showName: false })
+  assert.deepEqual(rows.slice(1).map(row => [row.amount, row.paymentMethod, row.nameReview]), [[100, 'wallet', 'pending'], [20000, 'card', 'none']])
+
+  // Many gifts from one person are fine: nothing is held, so the cell limit does not apply.
+  await checkout(store, vipps, { panels: ids(50), name: 'Ola' })
+  await donate({ amount: 500 })
+  assert.deepEqual(await publicPanels(store).then(taken => taken.length), 50, 'gifts without a cell add nothing to the car')
+
+  vipps.state = 'AUTHORIZED'
+  const paid = await syncAdoption(store, vipps, rows[0])
+  assert.equal(paid.status, 'paid')
+  assert.equal(diplomaFor(paid), null, 'no diploma for a gift without a cell')
+  assert.deepEqual(await publicDonors(store), [{ name: null }], 'counted, without a name before review')
+  await store.update(rows[0].id, { nameReview: 'approved' })
+  await syncAdoption(store, vipps, rows[2])
+  assert.deepEqual(await publicDonors(store), [{ name: 'Ola' }, { name: null }], 'a name kept private is never shown, even if approved')
+  await store.update(rows[2].id, { nameReview: 'approved' })
+  assert.deepEqual(await publicDonors(store), [{ name: 'Ola' }, { name: null }])
+  assert.ok(!JSON.stringify(await publicDonors(store)).match(/250|20000|example/), 'amounts and emails stay private')
+})
+
 test('the adoption endpoints work end to end with the mock Vipps and real Payload', async () => {
   const dataDir = path.resolve('.local/tests/adopt-' + randomUUID())
   await mkdir(dataDir, { recursive: true, mode: 0o700 })
@@ -302,7 +347,7 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   let response = await call('/api/adopt/panels')
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('access-control-allow-origin'), 'https://nordlysntnu.no')
-  assert.deepEqual(await response.json(), { open: true, gifts: true, card: true, taken: [] })
+  assert.deepEqual(await response.json(), { open: true, gifts: true, card: true, donations: { min: 100, max: 20000 }, taken: [], donors: [] })
   response = await call('/api/adopt/panels', {}, 'https://evil.example')
   assert.equal(response.headers.get('access-control-allow-origin'), null, 'other sites get no CORS access')
 
@@ -362,7 +407,7 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [reference] })), { sent: 1 })
   const sent = JSON.parse(sentBodies.at(-1)!)
   assert.equal(sent.secret, ledger.secret)
-  assert.deepEqual(sent.rows, [{ reference, paidAt: stored.docs[0].paidAt, name: 'Kari', email: 'kari@example.com', amount: 400, panelCount: 5, panels: ids(5).join(', '), method: 'wallet' }])
+  assert.deepEqual(sent.rows, [{ reference, paidAt: stored.docs[0].paidAt, name: 'Kari', email: 'kari@example.com', amount: 400, panelCount: 5, panels: ids(5).join(', '), method: 'wallet', kind: 'cells' }])
   assert.ok((await payload.findByID({ collection: 'panel-adoptions', id: order.id, overrideAccess: true })).ledgerSentAt)
   const before = sentBodies.length
   assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [] })), { sent: 0 })
@@ -403,6 +448,40 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   response = await call('/api/adopt/checkout', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
     body: JSON.stringify({ panels: ids(1, 40), name: 'Kari', method: 'paypal' }) })
   assert.equal(response.status, 400)
+
+  // A gift without a cell (#240): the same checkout and status, no cells on the car, no diploma, its own
+  // part of the thank-you list, and a finance row with 0 cells. The amount is checked here too.
+  // From another address, so these checkouts do not use up the attempts the card checks below need.
+  const donate = (body: Record<string, unknown>) => call('/api/adopt/checkout', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8', 'X-Forwarded-For': '192.0.2.40' },
+    body: JSON.stringify({ kind: 'donation', name: 'Per', ...body }) })
+  for (const amount of [99, 20001, 250.5, '250']) assert.equal((await donate({ amount })).status, 400, String(amount))
+  const takenBefore = (await (await call('/api/adopt/panels')).json()).taken
+  response = await donate({ amount: 250, email: 'per@example.com', method: 'card' })
+  assert.equal(response.status, 201, await response.clone().text())
+  const donation = (await response.json()).reference
+  response = await call('/api/adopt/status?reference=' + donation)
+  assert.deepEqual(await response.json(), { status: 'paid', panels: [], donation: 250 })
+  response = await call('/api/adopt/diploma?reference=' + donation)
+  assert.equal(response.status, 404, 'a gift without a cell has no diploma')
+  const [donationOrder] = (await payload.find({ collection: 'panel-adoptions', overrideAccess: true, where: { reference: { equals: donation } } })).docs
+  assert.deepEqual([donationOrder.kind, donationOrder.panels, donationOrder.panelCount, donationOrder.amount, donationOrder.paymentMethod, donationOrder.nameReview],
+    ['donation', [], 0, 250, 'card', 'pending'])
+  assert.equal(order.kind, 'cells')
+  let panels = await (await call('/api/adopt/panels')).json()
+  assert.deepEqual(panels.taken, takenBefore, 'the car and its cell count are unchanged')
+  assert.deepEqual(panels.donors, [{ name: null }], 'counted, without a name before review')
+  // The administrator approves the name like any other; an empty cell list must not stop the save.
+  await payload.update({ collection: 'panel-adoptions', id: donationOrder.id, data: { nameReview: 'approved' }, overrideAccess: true })
+  panels = await (await call('/api/adopt/panels')).json()
+  assert.deepEqual(panels.donors, [{ name: 'Per' }])
+  assert.deepEqual(panels.taken, takenBefore)
+  assert.deepEqual(await sendLedgerRows(payload, ledger, sheet({ ok: true, received: [donation] })), { sent: 1 })
+  assert.deepEqual(JSON.parse(sentBodies.at(-1)!).rows, [{ reference: donation, paidAt: donationOrder.paidAt, name: 'Per', email: 'per@example.com', amount: 250, panelCount: 0, panels: '', method: 'card', kind: 'donation' }])
+  response = await donate({ amount: 100, showName: false })
+  const hidden = (await response.json()).reference
+  assert.deepEqual(await (await call('/api/adopt/status?reference=' + hidden)).json(), { status: 'paid', panels: [], donation: 100 })
+  assert.deepEqual((await (await call('/api/adopt/panels')).json()).donors, [{ name: 'Per' }, { name: null }])
+
   process.env.VIPPS_CARD = 'off'
   assert.equal((await (await call('/api/adopt/panels')).json()).card, false, 'VIPPS_CARD=off hides the card button')
   response = await call('/api/adopt/checkout', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
@@ -419,7 +498,7 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
     data: { email: 'kari.gift@example.com', paidAt: '2026-11-30T12:00:00.000Z' } })
   assert.deepEqual(await sendDiplomaEmails(payload, { ...process.env, CMS_EMAIL_MODE: 'manual' }), { sent: 0 })
   assert.equal((await mails()).length, 0, 'manual mode sends nothing')
-  assert.deepEqual(await sendDiplomaEmails(payload), { sent: 1 }, 'only the payment from after the start, with an address')
+  assert.deepEqual(await sendDiplomaEmails(payload), { sent: 1 }, 'only the payment from after the start, with an address, and not the gift without a cell')
   const [mail] = await mails()
   assert.equal(mail.to, 'kari@example.com')
   assert.equal(mail.subject, 'Diplomet ditt fra Nordlys NTNU · Your diploma from Nordlys NTNU')
@@ -428,6 +507,8 @@ test('the adoption endpoints work end to end with the mock Vipps and real Payloa
   assert.ok((await payload.findByID({ collection: 'panel-adoptions', id: order.id, overrideAccess: true })).diplomaSentAt)
   assert.deepEqual(await sendDiplomaEmails(payload), { sent: 0 }, 'nothing is sent twice')
   assert.equal((await mails()).length, 1)
+  assert.ok(!(await mails()).some(sentMail => sentMail.to === 'per@example.com'), 'no diploma email for a gift without a cell (#240)')
+  assert.equal((await payload.findByID({ collection: 'panel-adoptions', id: donationOrder.id, overrideAccess: true })).diplomaSentAt ?? null, null)
   await payload.destroy?.()
 })
 

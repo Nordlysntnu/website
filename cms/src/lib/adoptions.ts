@@ -1,15 +1,23 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { HOLD_MINUTES, MAX_PANELS_PER_ORDER, cleanEmail, cleanName, giverColor, priceFor, validPanelSelection } from '../../../src/features/adopt/adopt.mjs'
+import { HOLD_MINUTES, MAX_PANELS_PER_ORDER, cleanEmail, cleanName, donationProblem, giverColor, priceFor, validPanelSelection } from '../../../src/features/adopt/adopt.mjs'
 import type { PaymentMethod, Vipps } from './vipps'
 import { nameFlagText, type NameReview } from './name-review'
 
 export type AdoptionStatus = 'pending' | 'authorized' | 'paid' | 'cancelled' | 'failed'
 /** How the giver pays: the Vipps app, or a card on the Vipps card page for people without the app (#238). */
 export type AdoptionMethod = 'wallet' | 'card'
+/**
+ * What the giver gives: cells on the car, or an amount of their own choice without a cell (#240). A donation
+ * is stored like an adoption with no cells, so payment, status, refunds, name review and the finance sheet
+ * work the same; it gets no diploma and no diploma email.
+ */
+export type AdoptionKind = 'cells' | 'donation'
 export type Adoption = {
   id: number | string
   reference: string
   status: AdoptionStatus
+  /** Missing on adoptions stored before #240, which are all cells. */
+  kind?: AdoptionKind | null
   panels: string[]
   panelCount: number
   amount: number // whole kroner
@@ -75,6 +83,18 @@ export async function publicPanels(store: AdoptionStore, now = new Date()) {
   return taken
 }
 
+export const isDonation = (adoption: Pick<Adoption, 'kind'>) => adoption.kind === 'donation'
+
+/**
+ * Paid gifts without a cell (#240) for the thank-you list: one entry each, so the page can count them, with
+ * the name only when an administrator approved it and the giver chose to show it. The amounts stay private.
+ */
+export async function publicDonors(store: AdoptionStore, now = new Date()) {
+  return (await store.holding(now))
+    .filter(adoption => isDonation(adoption) && adoption.status === 'paid')
+    .map(adoption => ({ name: adoption.nameReview === 'approved' && adoption.showName !== false ? adoption.displayName || null : null }))
+}
+
 /**
  * What the giver's diploma shows (#200). Only for paid adoptions, and only to someone who has the
  * reference, which Vipps sends back to the giver's browser. The names come from the giver, so they are
@@ -82,7 +102,8 @@ export async function publicPanels(store: AdoptionStore, now = new Date()) {
  * to the recipient, with the giver in `from`.
  */
 export function diplomaFor(adoption: Adoption) {
-  if (adoption.status !== 'paid') return null
+  // A gift without a cell (#240) has no cells to put on a diploma.
+  if (adoption.status !== 'paid' || isDonation(adoption)) return null
   const diploma = { name: shownName(adoption) || '', cells: adoption.panels, amount: adoption.amount, paidAt: adoption.paidAt || null }
   return adoption.giftTo ? { ...diploma, from: adoption.displayName || '' } : diploma
 }
@@ -144,10 +165,19 @@ export async function startCheckout(options: {
   const { store, vipps, client, websiteURL } = options
   const now = options.now ?? new Date()
   const body = (options.body && typeof options.body === 'object' ? options.body : {}) as Record<string, unknown>
-  const panels = body.panels
-  const problem = validPanelSelection(panels)
-  if (problem) throw new AdoptError(problem, 400)
-  const chosen = panels as string[]
+  // Cells unless the website says otherwise: an amount of the giver's own choice without a cell (#240).
+  const kind = body.kind === undefined || body.kind === null || body.kind === 'cells' ? 'cells' : body.kind === 'donation' ? 'donation' : null
+  if (!kind) throw new AdoptError('Invalid request.', 400)
+  const donation = kind === 'donation'
+  if (donation) {
+    // The amount is the giver's own, so the server checks it instead of working out a price.
+    const problem = donationProblem(body.amount)
+    if (problem) throw new AdoptError(problem, 400)
+  } else {
+    const problem = validPanelSelection(body.panels)
+    if (problem) throw new AdoptError(problem, 400)
+  }
+  const chosen = donation ? [] : body.panels as string[]
   // The name is required for the accounts (#195). Whether it is shown on the car is the giver's choice.
   const name = cleanName(body.name)
   if (!name) throw new AdoptError('Write your name. We need it for our accounts.', 400)
@@ -155,8 +185,9 @@ export async function startCheckout(options: {
   const email = cleanEmail(body.email)
   if (email === null) throw new AdoptError('Check the email address, or leave it empty.', 400)
   // A gift (#204): the recipient's name goes on the diploma and, if shown, on the car. The giver's name
-  // stays in the accounts. The website only sends giftTo when the giver ticked "This is a gift".
-  const gift = body.giftTo !== undefined && body.giftTo !== null
+  // stays in the accounts. The website only sends giftTo when the giver ticked "This is a gift". A gift
+  // without a cell has no diploma and nothing to show the recipient on, so it is always from the giver.
+  const gift = !donation && body.giftTo !== undefined && body.giftTo !== null
   const giftTo = gift ? cleanName(body.giftTo) : null
   if (gift && !giftTo) throw new AdoptError('Write the name of the person the gift is for.', 400)
   const shown = giftTo || name
@@ -166,6 +197,26 @@ export async function startCheckout(options: {
 
   const adoption = await exclusive(async () => {
     await settleStale(store, vipps, now)
+    if (donation) {
+      // Nothing to hold: a gift without a cell only waits for its payment like the others.
+      return store.create({
+        reference: `nordlys-adopt-${randomBytes(10).toString('hex')}`,
+        status: 'pending',
+        kind: 'donation',
+        panels: [],
+        panelCount: 0,
+        amount: body.amount as number,
+        displayName: name,
+        giftTo: null,
+        showName,
+        nameReview: showName ? 'pending' : 'none',
+        nameFlags: showName ? nameFlagText(name) : null,
+        email: email || null,
+        paymentMethod: method,
+        expiresAt: new Date(now.getTime() + HOLD_MINUTES * 60_000).toISOString(),
+        client,
+      })
+    }
     const holding = await store.holding(now)
     const taken = new Set(holding.flatMap(other => other.panels))
     if (chosen.some(id => taken.has(id))) throw new AdoptError('Some of these cells were just taken. Please choose others.', 409)
@@ -178,6 +229,7 @@ export async function startCheckout(options: {
     return store.create({
       reference: `nordlys-adopt-${randomBytes(10).toString('hex')}`,
       status: 'pending',
+      kind: 'cells',
       panels: chosen,
       panelCount: chosen.length,
       amount: total,
@@ -200,7 +252,7 @@ export async function startCheckout(options: {
       reference: adoption.reference,
       amountOre: adoption.amount * 100,
       // Shown in the Vipps app. Adopting is a gift to Nordlys, with the name on the panel as a thank-you.
-      description: `Gave til Nordlys NTNU – ${count} solcelle${count === 1 ? '' : 'r'}`,
+      description: donation ? 'Gave til Nordlys NTNU' : `Gave til Nordlys NTNU – ${count} solcelle${count === 1 ? '' : 'r'}`,
       returnUrl: `${websiteURL}/adopt?reference=${adoption.reference}`,
       method: vippsMethod[method],
     })

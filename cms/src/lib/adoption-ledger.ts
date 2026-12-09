@@ -6,9 +6,11 @@ import type { Payload } from 'payload'
 // retried. The giver's name is sent because the accounts need it (#195), and the email address when
 // the giver wrote one, so the finance group can reach them. The sheet is shared only with them.
 // The method is 'wallet' (Vipps app) or 'card' (Vipps card page, #238); Code.gs before #238 ignores it.
+// The kind is 'cells', or 'donation' for an amount without a cell (#240), which has 0 cells and no cell list;
+// Code.gs before #240 ignores it and shows the 0.
 
 export type LedgerConfig = { url: string; secret: string }
-export type LedgerRow = { reference: string; paidAt: string; name: string; email: string; amount: number; panelCount: number; panels: string; method: string }
+export type LedgerRow = { reference: string; paidAt: string; name: string; email: string; amount: number; panelCount: number; panels: string; method: string; kind: string }
 
 /** Both settings, or neither (no ledger yet). Anything in between is a mistake worth stopping for. */
 export function ledgerConfig(env: Record<string, string | undefined> = process.env): LedgerConfig | null {
@@ -23,7 +25,7 @@ export function ledgerConfig(env: Record<string, string | undefined> = process.e
 
 type PaidAdoption = {
   id: number | string; reference: string; paidAt?: string | null; displayName?: string | null; email?: string | null
-  amount: number; panelCount: number; panels: unknown; paymentMethod?: string | null
+  amount: number; panelCount: number; panels: unknown; paymentMethod?: string | null; kind?: string | null
 }
 
 export function ledgerRow(adoption: PaidAdoption): LedgerRow {
@@ -36,6 +38,7 @@ export function ledgerRow(adoption: PaidAdoption): LedgerRow {
     panelCount: adoption.panelCount,
     panels: Array.isArray(adoption.panels) ? adoption.panels.join(', ') : '',
     method: adoption.paymentMethod || 'wallet',
+    kind: adoption.kind || 'cells',
   }
 }
 
