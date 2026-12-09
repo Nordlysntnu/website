@@ -300,10 +300,44 @@
     cursor: not-allowed;
 }
 
+/* "Pay by card" (#238), for givers without the Vipps app. Outlined and no taller than Vipps' button,
+   so Vipps stays the main way to give. */
+.cardPay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 0.6rem;
+    padding: 0.55rem 1.25rem;
+    border: 1.5px solid #152242;
+    border-radius: 0.4rem;
+    color: #152242;
+    background: transparent;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cardPay:hover {
+    background: rgba(21, 34, 66, 0.06);
+}
+
+.cardPay svg {
+    flex: none;
+}
+
+.cardHint {
+    margin-top: 0.4rem;
+}
+
 .pick:focus-visible,
 .chip:focus-visible,
 .link:focus-visible,
-.vipps:focus-visible {
+.vipps:focus-visible,
+.cardPay:focus-visible {
     outline: 3px solid #ff1053;
     outline-offset: 3px;
 }
@@ -400,3 +434,5 @@
 :global(html[data-theme="dark"]) .input { color: var(--dk-text); background: var(--dk-surface); border-color: var(--dk-border); }
 :global(html[data-theme="dark"]) .error { color: var(--dk-accent); }
 :global(html[data-theme="dark"]) .notice { color: var(--dk-text); background: var(--dk-surface); }
+:global(html[data-theme="dark"]) .cardPay { color: var(--dk-heading); border-color: #97a2b8; }
+:global(html[data-theme="dark"]) .cardPay:hover { background: rgba(255, 255, 255, 0.06); }

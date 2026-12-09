@@ -10,7 +10,7 @@ import styles from '@features/legal/styles/Terms.module.css';
 // Terms for "Adopt a solar cell". Adopting is a gift to Nordlys, and the name on the cell is a thank-you.
 // The sections cover the points Vipps MobilePay asks for (parties, payment, delivery, withdrawal,
 // returns, complaints, disputes) and end with a short privacy note. The Board approves changes to this text.
-const UPDATED = '1 December 2026';
+const UPDATED = '9 December 2026';
 const { contact } = ORGANIZATION;
 const email = <a href={`mailto:${ORGANIZATION.adoptEmail}`}>{ORGANIZATION.adoptEmail}</a>;
 const kr = value => `${value.toLocaleString('nb-NO')} kr`;
@@ -40,7 +40,7 @@ export default function Terms() {
                                 <div><dt>Email</dt><dd>{email}</dd></div>
                                 <div><dt>Phone</dt><dd><a href={`tel:${contact.tel}`}>{contact.phone}</a></dd></div>
                             </dl>
-                            <p>The giver is the person who pays with Vipps.</p>
+                            <p>The giver is the person who pays, with Vipps or by card.</p>
                         </section>
 
                         <section>
@@ -72,9 +72,11 @@ export default function Terms() {
                                 Larger gifts get the lowest combination. The amount shown before you pay is the total, with no fees.
                             </p>
                             <p>
-                                You pay with Vipps. The amount is charged when you approve the payment in the Vipps app. The cells
+                                You pay with Vipps. The amount is charged when you approve the payment in the Vipps app, and Vipps
+                                shows a receipt in the app. If you do not have the Vipps app, you can pay by card (Visa or Mastercard)
+                                on Vipps' card page instead; the amount is charged when you confirm the payment there. The cells
                                 you choose are held for you while you pay, and are free again if you cancel or do not finish in time.
-                                If the payment is cancelled, nothing is charged. Vipps shows a receipt in the app.
+                                If the payment is cancelled, nothing is charged.
                             </p>
                         </section>
 
@@ -93,7 +95,7 @@ export default function Terms() {
                                 to gifts. You can still change your mind within 14 days after you paid. Send us an email at {email} with
                                 the cell numbers or the Vipps receipt.
                             </p>
-                            <p>We refund the full amount to you through Vipps within 14 days after we hear from you, and remove your name from the cells.</p>
+                            <p>We refund the full amount to you through Vipps, to the card or account you paid with, within 14 days after we hear from you, and remove your name from the cells.</p>
                         </section>
 
                         <section>

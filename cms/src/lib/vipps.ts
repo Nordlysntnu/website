@@ -31,8 +31,27 @@ export function vippsConfig(env: Record<string, string | undefined> = process.en
 
 export type PaymentInfo = { state: string; authorizedOre: number; capturedOre: number }
 
+/**
+ * WALLET opens the Vipps app. CARD opens the Vipps card page (Visa or Mastercard, always 3-D Secure) for
+ * people without the app (#238). Both are captured, cancelled and refunded the same way.
+ * https://developer.vippsmobilepay.com/docs/APIs/epayment-api/api-guide/features/freestanding-card-payments/
+ */
+export type PaymentMethod = 'WALLET' | 'CARD'
+
+/**
+ * Whether the adopt page may offer card payment. On unless VIPPS_CARD is off, so it can be switched off
+ * without a deploy. Off by default in the Vipps test environment, which has no card page.
+ */
+export function cardPaymentsOn(config: VippsConfig | null, env: Record<string, string | undefined> = process.env) {
+  if (!config) return false
+  const setting = env.VIPPS_CARD?.trim().toLowerCase()
+  if (setting === 'off' || setting === 'false' || setting === '0') return false
+  if (setting === 'on' || setting === 'true' || setting === '1') return true
+  return config.mode !== 'test'
+}
+
 export interface Vipps {
-  createPayment(input: { reference: string; amountOre: number; description: string; returnUrl: string }): Promise<{ redirectUrl: string }>
+  createPayment(input: { reference: string; amountOre: number; description: string; returnUrl: string; method?: PaymentMethod }): Promise<{ redirectUrl: string }>
   getPayment(reference: string): Promise<PaymentInfo>
   capture(reference: string, amountOre: number): Promise<PaymentInfo>
   cancel(reference: string): Promise<void>
@@ -92,10 +111,10 @@ export function vippsClient(config: Exclude<VippsConfig, { mode: 'mock' }>, fetc
   }
 
   return {
-    async createPayment({ reference, amountOre, description, returnUrl }) {
+    async createPayment({ reference, amountOre, description, returnUrl, method = 'WALLET' }) {
       const body = await request('POST', '/epayment/v1/payments', {
         amount: { currency: 'NOK', value: amountOre },
-        paymentMethod: { type: 'WALLET' },
+        paymentMethod: { type: method },
         reference, paymentDescription: description, returnUrl, userFlow: 'WEB_REDIRECT',
       }, `create-${reference}`)
       if (typeof body.redirectUrl !== 'string') throw new VippsError('Vipps did not return a redirect URL.', 502, JSON.stringify(body))

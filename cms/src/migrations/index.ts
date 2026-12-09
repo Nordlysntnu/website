@@ -13,6 +13,7 @@ import * as migration_20261201_151736_panel_adoption_diploma_email from './20261
 import * as migration_20261204_080654_gallery_upload_many from './20261204_080654_gallery_upload_many';
 import * as migration_20261205_013016_partners from './20261205_013016_partners';
 import * as migration_20261206_163944_team from './20261206_163944_team';
+import * as migration_20261209_001455_panel_adoption_payment_method from './20261209_001455_panel_adoption_payment_method';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261206_163944_team.up,
     down: migration_20261206_163944_team.down,
-    name: '20261206_163944_team'
+    name: '20261206_163944_team',
+  },
+  {
+    up: migration_20261209_001455_panel_adoption_payment_method.up,
+    down: migration_20261209_001455_panel_adoption_payment_method.down,
+    name: '20261209_001455_panel_adoption_payment_method'
   },
 ];

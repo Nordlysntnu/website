@@ -202,6 +202,15 @@ test('the English and Norwegian texts have the same entries', async () => {
   assert.equal(TEXT.nb.picker.panels(5), '5 celler');
   assert.equal(TEXT.en.picker.panels(5), '5 cells');
   assert.equal(TEXT.nb.picker.payAmount(1098), 'Gi 1 098 kr med Vipps');
+  // Card payment (#238): its own button, its own error when it is switched off, and no text that only fits Vipps.
+  assert.equal(TEXT.nb.picker.payCard, 'Betal med kort');
+  assert.equal(TEXT.en.picker.payCard, 'Pay by card');
+  for (const t of [TEXT.en.picker, TEXT.nb.picker]) {
+    assert.match(t.cardHint, /Visa/);
+    assert.match(t.cardHint, /Mastercard/);
+    assert.ok(t.errors[403]);
+    for (const key of ['checking', 'unknown', 'held']) assert.doesNotMatch(t[key], /Vipps/, key);
+  }
   assert.match(TEXT.nb.picker.paid(['C17']), /^Celle C17 er nå adoptert av deg\. Du finner den/);
   assert.match(TEXT.en.picker.paid(['C17', 'C18']), /^Cells C17, C18 are now adopted by you\./);
   // The popup after paying says the name waits for approval (#236).
