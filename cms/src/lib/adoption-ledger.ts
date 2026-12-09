@@ -5,9 +5,10 @@ import type { Payload } from 'payload'
 // sendLedgerRows every few seconds, so a payment is reported within moments and a failed send is
 // retried. The giver's name is sent because the accounts need it (#195), and the email address when
 // the giver wrote one, so the finance group can reach them. The sheet is shared only with them.
+// The method is 'wallet' (Vipps app) or 'card' (Vipps card page, #238); Code.gs before #238 ignores it.
 
 export type LedgerConfig = { url: string; secret: string }
-export type LedgerRow = { reference: string; paidAt: string; name: string; email: string; amount: number; panelCount: number; panels: string }
+export type LedgerRow = { reference: string; paidAt: string; name: string; email: string; amount: number; panelCount: number; panels: string; method: string }
 
 /** Both settings, or neither (no ledger yet). Anything in between is a mistake worth stopping for. */
 export function ledgerConfig(env: Record<string, string | undefined> = process.env): LedgerConfig | null {
@@ -22,7 +23,7 @@ export function ledgerConfig(env: Record<string, string | undefined> = process.e
 
 type PaidAdoption = {
   id: number | string; reference: string; paidAt?: string | null; displayName?: string | null; email?: string | null
-  amount: number; panelCount: number; panels: unknown
+  amount: number; panelCount: number; panels: unknown; paymentMethod?: string | null
 }
 
 export function ledgerRow(adoption: PaidAdoption): LedgerRow {
@@ -34,6 +35,7 @@ export function ledgerRow(adoption: PaidAdoption): LedgerRow {
     amount: adoption.amount,
     panelCount: adoption.panelCount,
     panels: Array.isArray(adoption.panels) ? adoption.panels.join(', ') : '',
+    method: adoption.paymentMethod || 'wallet',
   }
 }
 
