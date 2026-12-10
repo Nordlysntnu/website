@@ -75,7 +75,7 @@
     "node": ">=24.22.1"
   },
   "overrides": {
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.1",
     "happy-dom": "21.0.4"
   }
 }
