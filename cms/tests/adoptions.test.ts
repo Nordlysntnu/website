@@ -9,6 +9,7 @@ import { giverColor } from '../../src/features/adopt/adopt.mjs'
 import { AdoptError, diplomaFor, publicDonors, publicPanels, startCheckout, syncAdoption, type Adoption, type AdoptionStore, type NewAdoption } from '../src/lib/adoptions'
 import { cardPaymentsOn, mockVipps, verifyWebhook, vippsClient, vippsConfig, type PaymentInfo, type PaymentMethod, type Vipps } from '../src/lib/vipps'
 import { nameFlags } from '../src/lib/name-review'
+import { adoptionListFilter, diplomaLink, filtersOnStatus, reviewChoices } from '../src/lib/adoption-admin'
 
 const ids = (count: number, from = 0) => PANELS.slice(from, from + count).map(panel => panel.id)
 
@@ -536,4 +537,30 @@ test('the finance sheet settings are both set or both empty, and point at an App
   assert.throws(() => ledgerConfig({ ADOPT_LEDGER_URL: url }), /both/)
   assert.throws(() => ledgerConfig({ ADOPT_LEDGER_URL: 'https://evil.example/exec', ADOPT_LEDGER_SECRET: 's'.repeat(24) }), /Apps Script/)
   assert.throws(() => ledgerConfig({ ADOPT_LEDGER_URL: url, ADOPT_LEDGER_SECRET: 'short' }), /24/)
+})
+
+test('the admin list shows paid adoptions, offers Approve and Hide, and links the diploma (#248)', () => {
+  const paid = { status: { equals: 'paid' } }
+  assert.deepEqual(adoptionListFilter(undefined), paid)
+  assert.deepEqual(adoptionListFilter({}), paid)
+  assert.deepEqual(adoptionListFilter({ where: { nameReview: { equals: 'pending' } } }), paid)
+  assert.equal(adoptionListFilter({ where: { status: { exists: 'true' } } }), null)
+  assert.equal(adoptionListFilter({ where: { or: [{ and: [{ status: { equals: 'cancelled' } }] }] } }), null)
+
+  assert.equal(filtersOnStatus('?where%5Bstatus%5D%5Bexists%5D=true'), true)
+  assert.equal(filtersOnStatus('?where[and][0][status][equals]=paid&where[and][1][nameReview][equals]=pending'), true)
+  assert.equal(filtersOnStatus('?where[nameReview][equals]=pending'), false)
+  assert.equal(filtersOnStatus('?search=status&page=2'), false)
+
+  assert.deepEqual(reviewChoices({ status: 'paid', nameReview: 'pending' }), ['approved', 'hidden'])
+  assert.deepEqual(reviewChoices({ status: 'paid', nameReview: 'approved' }), ['hidden'])
+  assert.deepEqual(reviewChoices({ status: 'paid', nameReview: 'hidden' }), ['approved'])
+  assert.deepEqual(reviewChoices({ status: 'paid', nameReview: 'none' }), [], 'the giver chose to show no name')
+  assert.deepEqual(reviewChoices({ status: 'pending', nameReview: 'pending' }), [], 'not paid')
+
+  const site = 'https://www.nordlysntnu.no/'
+  assert.equal(diplomaLink(site, { reference: 'AB 12', status: 'paid', kind: 'cells' }), 'https://www.nordlysntnu.no/adopt/diploma?reference=AB%2012')
+  assert.equal(diplomaLink(site, { reference: 'AB12', status: 'paid' }), 'https://www.nordlysntnu.no/adopt/diploma?reference=AB12', 'adoptions from before #240 have no kind')
+  assert.equal(diplomaLink(site, { reference: 'AB12', status: 'paid', kind: 'donation' }), null, 'an amount without a cell has no diploma')
+  assert.equal(diplomaLink(site, { reference: 'AB12', status: 'cancelled', kind: 'cells' }), null)
 })

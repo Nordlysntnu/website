@@ -229,3 +229,26 @@
 .photo-hint a:focus-visible { outline: 2px solid var(--cms-accent); outline-offset: 2px; }
 [data-theme="dark"] .editorial-badge.photo-check { background: #422d16; color: #f8d8a8; }
 [data-theme="dark"] .photo-hint { border-left-color: #f8d8a8; }
+/* Cell adoptions: name review with Approve and Hide, and the diploma link (#248). */
+.adoption-review { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.editorial-badge.adoption-review__state--approved { color: #155b41; background: #e2f4eb; }
+.editorial-badge.adoption-review__state--hidden { color: #8a1f1f; background: #fde5e5; }
+.adoption-review__button { padding: .2rem .6rem; font: inherit; font-size: .72rem; font-weight: 600; line-height: 1.35; border: 1px solid var(--theme-elevation-250); border-radius: 20px; background: var(--theme-elevation-0); color: var(--theme-text); cursor: pointer; }
+.adoption-review__button:hover:not(:disabled) { border-color: var(--theme-elevation-500); }
+.adoption-review__button--approved { border-color: #2f8a64; color: #155b41; }
+.adoption-review__button--hidden { border-color: #c24a4a; color: #8a1f1f; }
+.adoption-review__button:disabled { opacity: .55; cursor: progress; }
+.adoption-review__button:focus-visible, .adoption-diploma__link:focus-visible { outline: 2px solid var(--cms-accent); outline-offset: 2px; }
+.adoption-review__error { color: #b42318; font-size: .72rem; }
+.adoption-review-field { margin-bottom: 1.5rem; }
+.adoption-review__buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 0; }
+.adoption-review__note { margin: .75rem 0 0; padding: .6rem .8rem; border-left: 3px solid #c24a4a; border-radius: 0 6px 6px 0; background: var(--theme-elevation-50); font-size: .8rem; }
+.adoption-diploma { margin-bottom: 1.5rem; }
+.adoption-diploma__link { display: inline-block; padding: .45rem .9rem; border: 1px solid var(--theme-elevation-250); border-radius: 6px; color: var(--theme-text); font-weight: 600; text-decoration: none; }
+.adoption-diploma__link:hover { border-color: var(--theme-elevation-500); }
+.adoption-diploma__help { margin: .6rem 0 0; color: var(--theme-elevation-650); font-size: .78rem; line-height: 1.5; }
+[data-theme="dark"] .editorial-badge.adoption-review__state--approved { background: #123d30; color: #a3edcc; }
+[data-theme="dark"] .editorial-badge.adoption-review__state--hidden { background: #4a1d1d; color: #ffc9c9; }
+[data-theme="dark"] .adoption-review__button--approved { border-color: #6fcfa3; color: #a3edcc; }
+[data-theme="dark"] .adoption-review__button--hidden { border-color: #ff9b9b; color: #ffc9c9; }
+[data-theme="dark"] .adoption-review__note { border-left-color: #ff9b9b; }

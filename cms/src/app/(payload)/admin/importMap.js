@@ -34,6 +34,11 @@ import { ReviewAction as ReviewAction_8dcd39d0afee7223dfa6ac5b4705dd4c } from '.
 import { WorkflowLinks as WorkflowLinks_ca78ef09575ccfa7e8e171c5ed284bac } from '../../../components/WorkflowLinks'
 import { PhotoDescriptionCell as PhotoDescriptionCell_8ddb1c2a9cbce76aca212df4d84dee76 } from '../../../components/PhotoCells'
 import { PhotoListNote as PhotoListNote_b8f64d76bc5977489f8d30e25b44cb42 } from '../../../components/PhotoListNote'
+import { BlankCell as BlankCell_668c52aabbe030a1dcb960ad7549f448 } from '../../../components/AdoptionAdmin'
+import { NameReviewCell as NameReviewCell_668c52aabbe030a1dcb960ad7549f448 } from '../../../components/AdoptionAdmin'
+import { NameReviewField as NameReviewField_668c52aabbe030a1dcb960ad7549f448 } from '../../../components/AdoptionAdmin'
+import { OpenDiploma as OpenDiploma_668c52aabbe030a1dcb960ad7549f448 } from '../../../components/AdoptionAdmin'
+import { AdoptionListNote as AdoptionListNote_668c52aabbe030a1dcb960ad7549f448 } from '../../../components/AdoptionAdmin'
 import { TeamMemberRowLabel as TeamMemberRowLabel_37e5c17ec09c0fd1466043bde93ba90a } from '../../../components/TeamMemberRowLabel'
 import { Icon as Icon_919492c8e60179286a0f183c0a5b652e } from '../../../components/Logo'
 import { Logo as Logo_919492c8e60179286a0f183c0a5b652e } from '../../../components/Logo'
@@ -81,6 +86,11 @@ export const importMap = {
   "/components/WorkflowLinks#WorkflowLinks": WorkflowLinks_ca78ef09575ccfa7e8e171c5ed284bac,
   "/components/PhotoCells#PhotoDescriptionCell": PhotoDescriptionCell_8ddb1c2a9cbce76aca212df4d84dee76,
   "/components/PhotoListNote#PhotoListNote": PhotoListNote_b8f64d76bc5977489f8d30e25b44cb42,
+  "/components/AdoptionAdmin#BlankCell": BlankCell_668c52aabbe030a1dcb960ad7549f448,
+  "/components/AdoptionAdmin#NameReviewCell": NameReviewCell_668c52aabbe030a1dcb960ad7549f448,
+  "/components/AdoptionAdmin#NameReviewField": NameReviewField_668c52aabbe030a1dcb960ad7549f448,
+  "/components/AdoptionAdmin#OpenDiploma": OpenDiploma_668c52aabbe030a1dcb960ad7549f448,
+  "/components/AdoptionAdmin#AdoptionListNote": AdoptionListNote_668c52aabbe030a1dcb960ad7549f448,
   "/components/TeamMemberRowLabel#TeamMemberRowLabel": TeamMemberRowLabel_37e5c17ec09c0fd1466043bde93ba90a,
   "/components/Logo#Icon": Icon_919492c8e60179286a0f183c0a5b652e,
   "/components/Logo#Logo": Logo_919492c8e60179286a0f183c0a5b652e,

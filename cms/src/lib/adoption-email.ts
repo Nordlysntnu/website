@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import { diplomaURL } from './adoption-admin'
 import { adoptWebsiteURL } from './adoptions'
 import { cmsRuntime } from './runtime'
 
@@ -23,7 +24,7 @@ export function diplomaEmail(adoption: PaidAdoption, websiteURL = adoptWebsiteUR
   const name = oneLine(adoption.displayName)
   const recipient = oneLine(adoption.giftTo)
   const count = adoption.panelCount
-  const link = `${websiteURL}/adopt/diploma?reference=${encodeURIComponent(adoption.reference)}`
+  const link = diplomaURL(websiteURL, adoption.reference)
   const nb = {
     hello: name ? `Hei ${name},` : 'Hei,',
     thanks: recipient
