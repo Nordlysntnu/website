@@ -225,17 +225,19 @@ export function tierFor(count) {
 // Every giver's own colour on the car (#221, Sander's idea): the cells of one adoption share a colour, so
 // someone who adopts many cells can draw with them. Worked out from the adoption's id, so it needs no
 // database column and never changes. The hue steps by the golden angle, so givers who follow each other get
-// clearly different colours, and it is squeezed into 20°-315° to stay clear of the pinks and reds of a
-// chosen cell. The lightness keeps every colour well apart from the dark navy of a free cell.
+// clearly different colours. The colours are muted Nordlys tones, green to violet (#250): a full rainbow
+// looked messy, and this range stays clear of the pink of a chosen cell. The lightness keeps every colour
+// well apart from the dark navy of a free cell.
 const GOLDEN_ANGLE = 137.508;
-export const GIVER_HUES = { from: 20, to: 315 };
+export const GIVER_HUES = { from: 150, to: 280 };
+export const GIVER_TONE = { saturation: 42, lightness: 60 };
 
 export function giverColor(key) {
     const text = String(key ?? '');
     let n = /^\d+$/.test(text) ? Number(text) : 0;
     if (!/^\d+$/.test(text)) for (const char of text) n = (n * 31 + char.codePointAt(0)) >>> 0;
     const hue = GIVER_HUES.from + ((n * GOLDEN_ANGLE) % 360) * ((GIVER_HUES.to - GIVER_HUES.from) / 360);
-    return `hsl(${Math.round(hue)}, 70%, 62%)`;
+    return `hsl(${Math.round(hue)}, ${GIVER_TONE.saturation}%, ${GIVER_TONE.lightness}%)`;
 }
 
 // The thank-you list (#202), from the taken cells the page already has: paid cells with an approved
