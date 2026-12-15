@@ -27,7 +27,7 @@ export const Partners: CollectionConfig = {
   fields: [
     { name: 'name', type: 'text', required: true, admin: { description: 'Also read aloud for the logo by screen readers.' } },
     { name: 'logo', type: 'upload', relationTo: 'partner-logos', required: true,
-      admin: { description: 'SVG, PNG, JPEG, WebP or AVIF. Logos are shown on white, also in dark mode.' } },
+      admin: { description: 'SVG, PNG, JPEG, WebP or AVIF. Logos are shown on white, also in dark mode, so use the dark or coloured version, not a white one.' } },
     { name: 'link', type: 'text', label: 'Website',
       validate: (value: string | null | undefined) => !value || partnerLink(value) ? true : 'Write the full address, starting with https://',
       admin: { description: 'The logo links here, for example https://www.example.no/' } },

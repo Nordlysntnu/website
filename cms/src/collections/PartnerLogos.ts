@@ -4,6 +4,7 @@ import { APIError, type Access, type CollectionConfig, type PayloadRequest } fro
 import { isAdministrator } from '../access'
 import { PARTNER_LOGO_DIR, PARTNER_LOGO_FORMATS, safeSvg } from '../lib/partner-logos'
 import { cmsRuntime } from '../lib/runtime'
+import { whiteLogo } from '../lib/white-logo'
 import { publicationConfig } from '../publishing/config'
 import { requestPublication } from '../publishing/queue'
 
@@ -19,7 +20,7 @@ export const PartnerLogos: CollectionConfig = {
   labels: { singular: 'Partner logo', plural: 'Partner logos' },
   admin: {
     useAsTitle: 'filename', group: 'Partners',
-    description: 'Uploaded from a partner. A logo in use by a partner cannot be deleted.',
+    description: 'Uploaded from a partner. Use the dark or coloured version of the logo: logos are shown on a light background, also in dark mode, so a white logo is refused. A logo in use by a partner cannot be deleted.',
     hidden: ({ user }) => !isAdministrator(user as Parameters<typeof isAdministrator>[0]),
   },
   access: {
@@ -30,9 +31,15 @@ export const PartnerLogos: CollectionConfig = {
   hooks: {
     beforeValidate: [async ({ req, data }) => {
       const file = req.file
-      if (file && (file.mimetype === 'image/svg+xml' || /\.svg$/i.test(file.name))) {
-        const bytes = file.data?.length ? file.data : file.tempFilePath ? await readFile(file.tempFilePath) : Buffer.alloc(0)
-        if (!safeSvg(bytes)) throw new APIError('This SVG has scripts, links or embedded files. Export the logo again as a plain SVG or PNG.', 400)
+      if (!file) return data
+      const bytes = file.data?.length ? file.data : file.tempFilePath ? await readFile(file.tempFilePath) : Buffer.alloc(0)
+      if ((file.mimetype === 'image/svg+xml' || /\.svg$/i.test(file.name)) && !safeSvg(bytes)) {
+        throw new APIError('This SVG has scripts, links or embedded files. Export the logo again as a plain SVG or PNG.', 400)
+      }
+      // A white logo cannot be seen on the light background (#252).
+      if (await whiteLogo(bytes)) {
+        throw new APIError('This logo is white, so it cannot be seen: logos are shown on a light background, also in dark mode. '
+          + 'Upload the dark or coloured version of the logo.', 400)
       }
       return data
     }],

@@ -436,7 +436,7 @@ export interface Partner {
    */
   name: string;
   /**
-   * SVG, PNG, JPEG, WebP or AVIF. Logos are shown on white, also in dark mode.
+   * SVG, PNG, JPEG, WebP or AVIF. Logos are shown on white, also in dark mode, so use the dark or coloured version, not a white one.
    */
   logo: number | PartnerLogo;
   /**
@@ -461,7 +461,7 @@ export interface Partner {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Uploaded from a partner. A logo in use by a partner cannot be deleted.
+ * Uploaded from a partner. Use the dark or coloured version of the logo: logos are shown on a light background, also in dark mode, so a white logo is refused. A logo in use by a partner cannot be deleted.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "partner-logos".

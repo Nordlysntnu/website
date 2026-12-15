@@ -10,6 +10,7 @@ import type { Partner, User } from '../src/payload-types'
 import { partnerList } from '../../src/features/partners/partner-list.mjs'
 import { PARTNER_TIERS, partnerSections, validatePartners } from '../../src/features/partners/partners.mjs'
 import { safeSvg } from '../src/lib/partner-logos'
+import { whiteLogo } from '../src/lib/white-logo'
 import { verifyWebsite } from '../src/publishing/releases.mjs'
 
 const sha256 = (data: Buffer) => createHash('sha256').update(data).digest('hex')
@@ -152,6 +153,22 @@ test('partners (#175): one-time import, publishing through the snapshot, hiding,
       const unsafe = svg('<image href="https://tracker.example/x.png"/>')
       await assert.rejects(payload.create({ collection: 'partner-logos', overrideAccess: true, data: {},
         file: { data: unsafe, mimetype: 'image/svg+xml', name: 'tracker.svg', size: unsafe.length } }))
+    })
+
+    await t.test('white logos, which vanish on the light background, are refused (#252)', async () => {
+      for (const name of await readdir(logoDir)) {
+        assert.equal(await whiteLogo(await readFile(path.join(logoDir, name))), false, name)
+      }
+      const drawing = (fill: string) => Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20">'
+        + `<rect x="2" y="2" width="36" height="6" fill="${fill}"/><circle cx="10" cy="14" r="4" fill="${fill}"/></svg>`)
+      assert.equal(await whiteLogo(drawing('#ffffff')), true, 'white SVG')
+      assert.equal(await whiteLogo(drawing('#002773')), false, 'navy SVG')
+      const whitePng = await sharp(drawing('#fff')).png().toBuffer()
+      assert.equal(await whiteLogo(whitePng), true, 'white PNG on transparent')
+      assert.equal(await whiteLogo(await sharp(drawing('#fff')).flatten({ background: '#1d2c58' }).jpeg().toBuffer()), false, 'white on a dark box')
+      assert.equal(await whiteLogo(Buffer.from('not a picture')), false)
+      await assert.rejects(payload.create({ collection: 'partner-logos', overrideAccess: true, data: {},
+        file: { data: whitePng, mimetype: 'image/png', name: 'white.png', size: whitePng.length } }), /logo is white/)
     })
   } finally {
     await payload.destroy()
