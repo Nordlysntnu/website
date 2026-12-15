@@ -23,7 +23,7 @@ export const partnerList = [
     { name: 'Altium', tier: 'other', link: 'https://www.altium.com/', logo: 'Altium.png' },
     { name: 'Ansys', tier: 'other', link: 'https://www.ansys.com/', logo: 'Ansys.png' },
     { name: 'EDR', tier: 'other', link: 'https://edrmedeso.com/', logo: 'EDR.png' },
-    { name: 'ME Racing', tier: 'other', link: 'https://meracing.com', logo: 'meracing.jpg' },
+    { name: 'ME Racing', tier: 'other', link: 'https://meracing.com', logo: 'meracing.png' },
     { name: 'Diab Group', tier: 'other', link: 'https://diabgroup.com', logo: 'Diab_Group.webp' },
     { name: 'Alf I. Larsen', tier: 'other', link: 'https://ail.no', logo: 'AIL.png' },
 
