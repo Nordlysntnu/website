@@ -3,6 +3,7 @@ import TeamGroup from './TeamGroup';
 import { projects as builtInProjects } from './data/projects';
 import {
   ALL_MEMBERS,
+  getAllMembersGroups,
   getGroupMembers,
   getProjectGroups,
   selectGroup,
@@ -90,9 +91,7 @@ const TeamOverview = ({ projects = builtInProjects }) => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const groupsToShow = project.groups.filter(
-    group => !['Alumni', 'Technical advisors'].includes(group)
-  );
+  const groupsToShow = getAllMembersGroups(project);
 
   return (
     <div className={styles.container}>

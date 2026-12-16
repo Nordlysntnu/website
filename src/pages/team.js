@@ -11,7 +11,7 @@ import styles from '@shared/styles/SubPart1.module.css';
 import { useState, useEffect, useMemo } from 'react';
 import TeamOverview from "@features/team/TeamOverview";
 import { projects as builtInProjects } from "@features/team/data/projects";
-import { buildProjects } from "@features/team/teamData.mjs";
+import { buildProjects, getStudentGroups } from "@features/team/teamData.mjs";
 import { readWebsiteTeam } from "@features/team/snapshot-team.mjs";
 
 import DoubleImage from "@features/team/DoubleImage";
@@ -23,7 +23,7 @@ export async function getStaticProps() {
 
 export default function Team({ cmsTeam = null }) {
     const projects = useMemo(() => cmsTeam ? buildProjects(cmsTeam.profiles, cmsTeam.projects) : builtInProjects, [cmsTeam]);
-    const activeGroups = projects[0].groups.filter(group => !["Technical advisors", "Alumni"].includes(group));
+    const activeGroups = getStudentGroups(projects[0]);
     const groupList = new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(activeGroups);
     const [size, setSize] = useState('big');
     const [imageFront, setImageFront] = useState(ImageFrontBig.src);

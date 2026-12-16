@@ -68,6 +68,24 @@ export function getProjectGroups(project) {
   return [ALL_MEMBERS, ...project.groups];
 }
 
+// Groups that are not student groups (#256). "All members" leaves out Alumni (former members) and shows
+// Technical advisors and Alumni Board last. The intro on the team page names none of them.
+const LAST_IN_ALL_MEMBERS = new Set(['technical advisors', 'alumni board']);
+const NOT_IN_ALL_MEMBERS = new Set(['alumni']);
+const NOT_STUDENT_GROUPS = new Set([...LAST_IN_ALL_MEMBERS, ...NOT_IN_ALL_MEMBERS, 'member representatives']);
+
+/** The groups under "All members", in menu order, with Technical advisors and Alumni Board last. */
+export function getAllMembersGroups(project) {
+  const shown = project.groups.filter(group => !NOT_IN_ALL_MEMBERS.has(normalizeGroupName(group)));
+  const last = group => LAST_IN_ALL_MEMBERS.has(normalizeGroupName(group));
+  return [...shown.filter(group => !last(group)), ...shown.filter(last)];
+}
+
+/** The student groups of a project, for the intro on the team page. */
+export function getStudentGroups(project) {
+  return project.groups.filter(group => !NOT_STUDENT_GROUPS.has(normalizeGroupName(group)));
+}
+
 export function selectProject(projects, yearQuery, groupQuery) {
   const year = typeof yearQuery === 'string' || typeof yearQuery === 'number'
     ? Number(yearQuery)
