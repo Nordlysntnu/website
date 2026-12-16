@@ -14,9 +14,9 @@ const snapshotFile = (value) => {
     return file;
 };
 
-test('the built-in partner list has every logo the page imported (39, the issue says 37) and a file for each (#175)', () => {
-    assert.equal(partnerList.length, 39);
-    assert.equal(partnerList.filter((partner) => !partner.hidden).length, 21);
+test('the built-in partner list has the 9 current sponsors, 31 earlier partners and a logo file for each (#175, #254)', () => {
+    assert.equal(partnerList.length, 40);
+    assert.equal(partnerList.filter((partner) => !partner.hidden).length, 9);
     assert.equal(new Set(partnerList.map((partner) => partner.name)).size, partnerList.length);
     for (const partner of partnerList) {
         assert.ok(existsSync(new URL('../src/features/partners/sponsor-logos/' + partner.logo, import.meta.url)), partner.logo);
