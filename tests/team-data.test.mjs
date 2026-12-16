@@ -4,8 +4,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import {
   ALL_MEMBERS,
   buildProjects,
+  getAllMembersGroups,
   getGroupMembers,
   getProjectGroups,
+  getStudentGroups,
   selectGroup,
   selectProject,
 } from '../src/features/team/teamData.mjs';
@@ -188,4 +190,16 @@ test('old Technical advisor links still open the Technical advisors group', () =
   const [project2025] = buildProjects(profiles, definitions).filter(project => project.year === 2025);
   assert.equal(selectGroup(project2025, 'technical advisor'), 'Technical advisors');
   assert.equal(selectGroup(project2025, 'Technical Advisors'), 'Technical advisors');
+});
+
+test('All members ends with Technical advisors and Alumni Board, and leaves out Alumni (#256)', () => {
+  const project = { groups: ['Board', 'Member representatives', 'Technical advisors', 'Mechanical', 'Alumni Board', 'Alumni', 'Software'] };
+  assert.deepEqual(getAllMembersGroups(project),
+    ['Board', 'Member representatives', 'Mechanical', 'Software', 'Technical advisors', 'Alumni Board']);
+  assert.deepEqual(getAllMembersGroups({ groups: ['Alumni board', 'Technical advisor', 'Board'] }), ['Board', 'Alumni board', 'Technical advisor']);
+});
+
+test('the intro names only the student groups (#256)', () => {
+  const project = { groups: ['Board', 'Member representatives', 'Mechanical', 'Technical advisors', 'Alumni Board', 'Alumni'] };
+  assert.deepEqual(getStudentGroups(project), ['Board', 'Mechanical']);
 });

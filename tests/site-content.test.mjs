@@ -14,7 +14,7 @@ test('current team groups and homepage follow the requested order including Busi
   const cards = [...read('src/features/home/Disciplines.js').matchAll(/<Discipline[^>]*title="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(cards, order);
   const intro = read('src/pages/team.js');
-  assert.match(intro, /projects\[0\]\.groups/);
+  assert.match(intro, /getStudentGroups\(projects\[0\]\)/);
   assert.match(intro, /\{groupList\}/);
 });
 
