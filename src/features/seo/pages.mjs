@@ -25,7 +25,7 @@ export const PAGES = {
     },
     '/partners': {
         title: 'Partners · Nordlys NTNU',
-        description: 'The sponsors and partners behind Norway’s first solar racing car, from CSEM and Holmefjord to Kongsberg Maritime, and how to become one.',
+        description: 'The companies that sponsor Nordlys NTNU and Lumholtz, Norway’s first solar racing car, and how your company can become a partner.',
     },
     '/join': {
         title: 'Join us · Nordlys NTNU',
