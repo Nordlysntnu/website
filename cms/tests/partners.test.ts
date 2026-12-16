@@ -55,7 +55,7 @@ test('partners (#175): one-time import, publishing through the snapshot, hiding,
       assert.equal((await payload.count({ collection: 'partners' })).totalDocs, partnerList.length)
       const csem = await named('CSEM')
       assert.equal(csem.order, 10)
-      assert.equal((await named('Holmefjord')).order, 20)
+      assert.equal((await named('AIKO')).order, 20)
       assert.equal((await named('Aneo')).hidden, true)
     })
 
@@ -81,7 +81,8 @@ test('partners (#175): one-time import, publishing through the snapshot, hiding,
           assert.deepEqual([after.format, after.width, after.height], ['webp', before.width, before.height], partner.name + ' logo')
         } else assert.equal(asset.sha256, sha256(original), partner.name + ' logo is the original file')
       }
-      assert.deepEqual(partnerSections(partners).map(section => section.title), PARTNER_TIERS.map(tier => tier.title))
+      assert.deepEqual(partnerSections(partners).map(section => section.title),
+        PARTNER_TIERS.filter(tier => shown.some(partner => partner.tier === tier.value)).map(tier => tier.title))
       const json = await readFile(file, 'utf8')
       for (const partner of partnerList.filter(item => item.hidden)) assert.ok(!json.includes(partner.name), partner.name + ' stays hidden')
 
@@ -98,15 +99,15 @@ test('partners (#175): one-time import, publishing through the snapshot, hiding,
     })
 
     await t.test('hiding, moving and draft edits', async () => {
-      const [trainor, tampnet, ims] = [await named('Trainor'), await named('Tampnet'), await named('IMS')]
+      const [trainor, altium, ims] = [await named('Trainor'), await named('Altium'), await named('IMS')]
       await payload.update({ collection: 'partners', id: trainor.id, data: { hidden: true, _status: 'published' } })
-      await payload.update({ collection: 'partners', id: tampnet.id, data: { order: 5, _status: 'published' } })
+      await payload.update({ collection: 'partners', id: altium.id, data: { order: 5, _status: 'published' } })
       await payload.update({ collection: 'partners', id: ims.id, draft: true, data: { name: 'PRIVATE_DRAFT_NAME', tier: 'platinum', _status: 'draft' } })
       const content = await publishedContent(payload)
       assert.notEqual(content.contentHash, firstHash)
       const partners = content.partners.project(logo => 'logo-' + logo.id)!
       const silver = partners.filter(partner => partner.tier === 'silver').map(partner => partner.name)
-      assert.equal(silver[0], 'Tampnet')
+      assert.equal(silver[0], 'Altium')
       assert.ok(!silver.includes('Trainor'), 'a hidden partner leaves the website')
       assert.ok(silver.includes('IMS'), 'the published copy stays while a draft is open')
       assert.ok(!JSON.stringify(partners).includes('PRIVATE_DRAFT_NAME'))
@@ -115,7 +116,7 @@ test('partners (#175): one-time import, publishing through the snapshot, hiding,
       // Publishing the draft moves IMS to Platinum.
       await payload.update({ collection: 'partners', id: ims.id, data: { name: 'IMS', tier: 'platinum', order: 30, _status: 'published' } })
       const after = (await publishedContent(payload)).partners.project(logo => 'logo-' + logo.id)!
-      assert.deepEqual(after.filter(partner => partner.tier === 'platinum').map(partner => partner.name), ['CSEM', 'Holmefjord', 'IMS'])
+      assert.deepEqual(after.filter(partner => partner.tier === 'platinum').map(partner => partner.name), ['CSEM', 'AIKO', 'IMS'])
 
       // Hiding every partner keeps an empty list (not the built-in one): they are still managed in the CMS.
       await payload.update({ collection: 'partners', where: { id: { exists: true } }, data: { hidden: true, _status: 'published' } })

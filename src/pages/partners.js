@@ -6,36 +6,22 @@ import Sponsors from "@features/partners/Sponsors"
 import { partnerSections } from '@features/partners/partners.mjs';
 import { readWebsitePartners } from '@features/partners/snapshot-partners.mjs';
 import { partnerList } from '@features/partners/partner-list.mjs';
-import Trainor from '@features/partners/sponsor-logos/Trainor.png';
 import Link from 'next/link';
 import styles from '@features/partners/styles/partners.module.css';
-import Holmefjord from '@features/partners/sponsor-logos/Holmefjord.png';
-import IFE from '@features/partners/sponsor-logos/IFE.png';
-import Aiko from '@features/partners/sponsor-logos/Aiko.png';
-import Easycomposites from '@features/partners/sponsor-logos/Easycomposites.png';
-import KongsbergMaritime from '@features/partners/sponsor-logos/KongsbergMaritime.png';
 import CSEM from '@features/partners/sponsor-logos/CSEM.svg';
+import Aiko from '@features/partners/sponsor-logos/Aiko.png';
 import SKF from '@features/partners/sponsor-logos/SKF.svg';
-import NTNU from '@features/partners/sponsor-logos/NTNU.png';
-import Altium from '@features/partners/sponsor-logos/Altium.png';
-import Ansys from '@features/partners/sponsor-logos/Ansys.png';
-import EDR from '@features/partners/sponsor-logos/EDR.png';
-import CNC from '@features/partners/sponsor-logos/cncc.png';
-import Melbye from '@features/partners/sponsor-logos/melbye.png';
+import Batemo from '@features/partners/sponsor-logos/Batemo.svg';
+import Trainor from '@features/partners/sponsor-logos/Trainor.png';
 import IMS from '@features/partners/sponsor-logos/IMS.png';
-import Connexion from '@features/partners/sponsor-logos/3dconnexion.png';
-import Tampnet from '@features/partners/sponsor-logos/Tampnet.png';
-import AIL from '@features/partners/sponsor-logos/AIL.png';
-import Newtracks from '@features/partners/sponsor-logos/newtracks.avif';
-import Meracing from '@features/partners/sponsor-logos/meracing.png';
-import Diab from '@features/partners/sponsor-logos/Diab_Group.webp';
+import EDR from '@features/partners/sponsor-logos/EDR.png';
+import Altium from '@features/partners/sponsor-logos/Altium.png';
+import CLEVR from '@features/partners/sponsor-logos/CLEVR.svg';
 
 // Logos for the built-in list, which the page shows until the CMS publishes partners (#175).
 const logos = {
-  'CSEM.svg': CSEM, 'Holmefjord.png': Holmefjord, 'KongsbergMaritime.png': KongsbergMaritime, '3dconnexion.png': Connexion,
-  'Trainor.png': Trainor, 'melbye.png': Melbye, 'IMS.png': IMS, 'IFE.png': IFE, 'Aiko.png': Aiko, 'SKF.svg': SKF,
-  'Tampnet.png': Tampnet, 'newtracks.avif': Newtracks, 'cncc.png': CNC, 'Easycomposites.png': Easycomposites, 'NTNU.png': NTNU,
-  'Altium.png': Altium, 'Ansys.png': Ansys, 'EDR.png': EDR, 'meracing.png': Meracing, 'Diab_Group.webp': Diab, 'AIL.png': AIL,
+  'CSEM.svg': CSEM, 'Aiko.png': Aiko, 'SKF.svg': SKF, 'Batemo.svg': Batemo, 'Trainor.png': Trainor, 'IMS.png': IMS,
+  'EDR.png': EDR, 'Altium.png': Altium, 'CLEVR.svg': CLEVR,
 }
 const builtInPartners = partnerList.filter(partner => !partner.hidden)
   .map(({ name, tier, link, logo, description }, order) => ({ name, tier, order, link, description: description || '', logo: logos[logo].src }))
