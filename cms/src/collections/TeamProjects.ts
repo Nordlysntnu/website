@@ -33,7 +33,7 @@ export const TeamProjects: CollectionConfig = {
       { name: 'name', type: 'text', required: true, admin: { description: 'Shown on the page, for example Project 2028.' } },
     ] },
     { name: 'groups', type: 'array', labels: { singular: 'Group', plural: 'Groups' },
-      admin: { description: 'The menu on the team page, in this order. "All members" is added by the website. Alumni and Technical advisors get their own tab but are left out of the full list.', initCollapsed: true },
+      admin: { description: 'The menu on the team page, in this order. "All members" is added by the website and lists the groups in this order, with Technical advisors and Alumni Board last and Alumni left out. The intro on the page names the other groups, except Member representatives.', initCollapsed: true },
       fields: [{ name: 'name', type: 'text', required: true }] },
     { name: 'members', type: 'array', labels: { singular: 'Member', plural: 'Members' },
       admin: { description: 'Everyone in this project year, once each. Members without a photo are shown last in their group.',

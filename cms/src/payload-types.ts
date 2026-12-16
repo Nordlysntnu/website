@@ -548,7 +548,7 @@ export interface TeamProject {
    */
   name: string;
   /**
-   * The menu on the team page, in this order. "All members" is added by the website. Alumni and Technical advisors get their own tab but are left out of the full list.
+   * The menu on the team page, in this order. "All members" is added by the website and lists the groups in this order, with Technical advisors and Alumni Board last and Alumni left out. The intro on the page names the other groups, except Member representatives.
    */
   groups?:
     | {
