@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BODY_POINTS, BUNDLES, CANOPY, DONATION, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cellArea, cleanEmail, cleanName, donationProblem, GIVER_HUES, giverColor, giversFrom, parseKroner, pickNearby, priceFor, supportersFrom, tierFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
+import { BODY_POINTS, BUNDLES, CANOPY, DONATION, MAX_PANELS_PER_ORDER, MODULE_FRAMES, PANELS, cellArea, cleanEmail, cleanName, donationProblem, GIVER_HUES, GIVER_TONE, giverColor, giversFrom, parseKroner, pickNearby, priceFor, supportersFrom, tierFor, validPanelSelection } from '../src/features/adopt/adopt.mjs';
 import { DIRECTIONS, neighbour } from '../src/features/adopt/keyboard.mjs';
 import { TEXT as ADOPT_TEXT } from '../src/features/adopt/text.mjs';
 
@@ -268,8 +268,10 @@ test('the English and Norwegian texts have the same entries', async () => {
   for (const text of texts(TEXT)) assert.doesNotMatch(text, /panel/i, 'the page says cells, not panels');
 });
 
-test('every giver gets their own colour, clear of the chosen pink, the same every time (#221)', () => {
-  const hue = colour => Number(/^hsl\((\d+), 70%, 62%\)$/.exec(colour)[1]);
+test('every giver gets their own calm Nordlys colour, clear of the chosen pink, the same every time (#221, #250)', () => {
+  const hue = colour => Number(/^hsl\((\d+), 42%, 60%\)$/.exec(colour)[1]);
+  assert.deepEqual(GIVER_TONE, { saturation: 42, lightness: 60 }, 'muted, not a rainbow');
+  assert.ok(GIVER_HUES.from >= 150 && GIVER_HUES.to <= 280, 'green to violet only');
   assert.equal(giverColor(4), giverColor('4'), 'the same id gives the same colour');
   assert.equal(giverColor(4), giverColor(4));
   for (let id = 1; id <= 500; id++) {
@@ -278,5 +280,5 @@ test('every giver gets their own colour, clear of the chosen pink, the same ever
     const next = hue(giverColor(id + 1));
     assert.ok(Math.abs(h - next) >= 25, `ids ${id} and ${id + 1} look different (${h}° and ${next}°)`);
   }
-  assert.match(giverColor('a1b2'), /^hsl\(\d+, 70%, 62%\)$/, 'ids that are not numbers work too');
+  assert.match(giverColor('a1b2'), /^hsl\(\d+, 42%, 60%\)$/, 'ids that are not numbers work too');
 });
