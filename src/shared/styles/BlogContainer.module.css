@@ -96,6 +96,11 @@
     min-width: 0;
 }
 
+/* The section is navy in both themes, so the title must not take the navy heading colour from globals.css. */
+.title {
+    color: #ffffff;
+}
+
 .date {
     margin-bottom: 0.75rem;
     color: #ced6e9;
