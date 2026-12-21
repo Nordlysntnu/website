@@ -26,7 +26,7 @@ export default function BlogPreview({ cmsPosts = null, cmsError = null }) {
                     )}
                     <div className={styles.postText}>
                         <p className={styles.date}>{date}</p>
-                        {cms && <h3>{latest.title}</h3>}
+                        {cms && <h3 className={styles.title}>{latest.title}</h3>}
                         <p className={styles.excerpt}>{cms ? latest.excerpt : latest.text}</p>
                         <Link href={href} className={styles.readLink}>Read update <span aria-hidden="true">→</span></Link>
                     </div>
